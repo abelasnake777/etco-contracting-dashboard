@@ -38,7 +38,10 @@ export function SettingsPage() {
   const backups = useQuery({
     queryKey: ['backups'],
     queryFn: () =>
-      api<{ files: BackupInfo[] }>('/api/backups', { background: true }).then((r) => r.files),
+      api<{ files: BackupInfo[]; autoError: string | null; autoErrorAt: string | null }>(
+        '/api/backups',
+        { background: true },
+      ),
   });
   const version = useVersion();
   const [busy, setBusy] = useState<string | null>(null);
@@ -98,6 +101,14 @@ export function SettingsPage() {
           own <code>backups</code> folder and keeps the last 30. Restoring is done by the installer
           from the command line (see the README).
         </p>
+        {backups.data?.autoError && (
+          <div className="mb-3">
+            <Alert tone="danger">
+              The daily backup on this PC failed ({fmtDateTime(backups.data.autoErrorAt)}):{' '}
+              {backups.data.autoError}
+            </Alert>
+          </div>
+        )}
         <div className="mb-4 flex gap-2">
           <Button onClick={() => void backupNow()} disabled={!!busy}>
             {busy === 'backup' ? 'Making backup…' : 'Make backup now and download'}
@@ -116,7 +127,7 @@ export function SettingsPage() {
             </tr>
           </thead>
           <tbody>
-            {backups.data?.map((b) => (
+            {backups.data?.files.map((b) => (
               <tr key={b.name} className="border-t border-line">
                 <td className="py-1.5 font-mono text-xs">
                   {b.name}{' '}
@@ -146,7 +157,7 @@ export function SettingsPage() {
                 </td>
               </tr>
             ))}
-            {backups.data?.length === 0 && (
+            {backups.data?.files.length === 0 && (
               <tr>
                 <td colSpan={4} className="py-3 text-muted">
                   No backups on this PC yet.

@@ -104,7 +104,7 @@ npm run pc:role -- list
 |---|---|
 | "Waking up the database…" for a long time | Supabase pauses free projects after 7 idle days. Open the Supabase dashboard and press **Restore**, or wait; the app keeps retrying. The optional *Keep the database awake* workflow (below) prevents this. |
 | Port 8737 is already used | Set `APP_PORT=8738` (or another port) in `.env`, then open that port. |
-| Daily backups don't appear (Linux) | Make sure the `backups` folder exists before the first start (`mkdir backups`) and belongs to your user. |
+| Daily backups don't appear, or Settings says the backup failed (Linux) | Docker made the `backups` folder as root. Fix once with `docker compose exec -u root app chown node:node /app/backups`. On a new PC, create the folder (`mkdir backups`) before the first start. |
 | "This account is logged in on another PC" | Someone logged in with the same account elsewhere. Log in again here, which takes over. |
 
 ## 8. For the maintainer

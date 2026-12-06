@@ -57,6 +57,12 @@ export async function makeBackup(
   return { name, counts };
 }
 
+/** Last automatic-backup problem on this PC, shown on the Settings page (null = fine). */
+export const autoBackupStatus: { lastError: string | null; at: string | null } = {
+  lastError: null,
+  at: null,
+};
+
 /** Daily automatic backup on this PC (Decision 38): checked every 30 minutes. */
 export function scheduleDailyBackup(
   db: Kysely<Database>,
@@ -68,9 +74,15 @@ export function scheduleDailyBackup(
     try {
       if (hasAutomaticBackupToday(dir)) return;
       const { name } = await makeBackup(db, dir, appVersion, true);
+      autoBackupStatus.lastError = null;
       log.info(`[backup] daily backup written: ${name}`);
     } catch (e) {
-      log.warn(`[backup] daily backup failed: ${(e as Error).message}`);
+      const msg = (e as Error).message;
+      autoBackupStatus.lastError = /EACCES|EPERM/.test(msg)
+        ? 'The app is not allowed to write into the backups folder. See README → Troubleshooting.'
+        : msg;
+      autoBackupStatus.at = new Date().toISOString();
+      log.warn(`[backup] daily backup failed: ${msg}`);
     }
   };
   void tick();

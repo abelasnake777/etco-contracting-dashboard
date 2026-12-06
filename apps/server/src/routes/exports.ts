@@ -12,7 +12,7 @@ import { buildReportDocx, type ChartImage } from '../exports/word.js';
 import { buildRecordsWorkbook } from '../exports/excel.js';
 import { describeFilters } from '../exports/describe.js';
 import { backupPath, listBackupFiles } from '../backup/backup.js';
-import { makeBackup } from '../backup/run.js';
+import { autoBackupStatus, makeBackup } from '../backup/run.js';
 import type { ReportFilters } from '@etco/shared';
 
 /** Phase 6: Word / Excel exports and backups. */
@@ -111,6 +111,8 @@ export function exportRoutes(
   app.get('/api/backups', auth, async () => ({
     dir: 'backups',
     files: listBackupFiles(deps.backupDir),
+    autoError: autoBackupStatus.lastError,
+    autoErrorAt: autoBackupStatus.at,
   }));
   app.post('/api/backups', auth, async (req) => {
     const { name, counts } = await makeBackup(db, deps.backupDir, deps.version, false);

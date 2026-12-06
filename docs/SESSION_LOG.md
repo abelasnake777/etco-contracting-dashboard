@@ -131,3 +131,10 @@
   - `zod` 3 has a high advisory (memory use on oversized input; the app is localhost-only, and bodies are capped at 1 MB except Word export at 40 MB). The fix is a major upgrade to zod 4, planned as a separate task.
   - Moderate advisories in exceljs's internal zip tooling (glob/minimatch); not reachable from user input.
 - **Handoff:** live Docker on this PC still uses the admin login until README §1.6 is done.
+
+## 2026-12-06 18:10 — [Claude] Fix: daily backup on this PC could not write
+- **Did:**
+  - After the live rebuild, the first daily backup failed with EACCES: Docker had created `./backups` as root in Phase 0. Gave the folder to uid 1000 (the user's own account) from inside the container.
+  - Settings → Backups now shows a red warning if the daily backup fails.
+  - Added a README troubleshooting line.
+- **Files:** apps/server/src/backup/run.ts, apps/server/src/routes/exports.ts, apps/web/src/pages/SettingsPage.tsx, README.md

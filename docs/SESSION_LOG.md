@@ -45,3 +45,9 @@
 - **Did:** Found that setup:db only recognised `[YOUR-PASSWORD]`. Broadened the pattern (PASSWORD_PLACEHOLDER) and added a test using the exact string shape and a `$` password (12 server tests pass). Re-verified end to end locally. Explained the manual URL-encoding (`$` → `%24`).
 - **Files:** apps/server/src/config.ts, apps/server/src/cli/setup-env.ts, apps/server/test/config.test.ts
 - **Open items:** user runs `npm run setup:db` with the real string, then `docker compose up -d --build` and reports the screen.
+
+## 2026-12-06 — [Claude] Verified Supabase + GitHub; Phase 0 complete
+- **Asked:** Check whether the database is connected, GitHub is connected, and Phase 0 is complete.
+- **Did:** Checked from inside the running container: .env → aws-1-eu-west-1.pooler.supabase.com; Postgres 17.12; PC→pooler connection is TLS 1.3 (AES-256-GCM); core schema migrated on Supabase (migration 0001 at 02:57 UTC; USD/ETB seeded); core/data schemas are not exposed by Supabase's REST API (only public, graphql_public). App container healthy on 127.0.0.1:8737. GitHub: SSH authenticates as abelasnake777; local main = origin/main, clean. Restricted .env and .env.backup to mode 600. Marked the live-Supabase item done in PROGRESS and added a hardening item (pin the Supabase CA cert).
+- **Files:** docs/PROGRESS.md, docs/SESSION_LOG.md
+- **Open items:** CI status on GitHub can't be read from here (private repo, no gh CLI); user to check the Actions tab. Next: Phase 1.

@@ -2,7 +2,7 @@
 
 > Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
 
-**Status:** ✅ Phase 0 done 2026-12-06 (live Supabase check pending) · ▶ Phase 1 next · **Version target:** v1.0
+**Status:** ✅ Phase 0 complete and verified on Supabase 2026-12-06 · ▶ Phase 1 next · **Version target:** v1.0
 
 ## Prerequisites (user)
 - [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
@@ -13,7 +13,7 @@
 - [x] Monorepo scaffold (server / web / shared), TypeScript, Prettier + typecheck, Vitest
 - [x] Dockerfile + docker-compose.yml (127.0.0.1:**8737**, ./backups volume, healthcheck): verified with `docker compose up`
 - [x] `.env.example`, config loader, TLS options, wake-up retry with backoff (outage + recovery verified locally)
-- [ ] **Live connection to Supabase verified** (needs the user's `.env` with the Session-pooler URL)
+- [x] **Live connection to Supabase verified**: Postgres 17.12 via Session pooler (eu-west-1), TLS 1.3, core schema migrated (24 tables incl. migration tables), app container healthy
 - [x] Migration runner with advisory lock (4 simultaneous starts tested); `core` schema (22 tables, append-only audit trigger)
 - [x] Local dev database (postgres:16 container, `npm run db:up`) for tests
 - [x] GitHub Actions CI (typecheck, tests with Postgres, build, Docker build)
@@ -63,6 +63,7 @@
 - [ ] End-to-end tests (login, record, lock conflict, add field, exports)
 - [ ] README install guide for the 4 PCs; per-PC role setup script
 - [ ] GitHub Actions: build, test, release; optional keep-alive workflow
+- [ ] Pin Supabase's root CA certificate (`DATABASE_CA_CERT`) so the TLS certificate is verified, not just encrypted
 - [ ] v1.0 release
 
 **Total estimate: ~46 h of build work** (range 35–55 h).

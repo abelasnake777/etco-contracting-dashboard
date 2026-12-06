@@ -87,3 +87,9 @@
 - **Did:** Recorded Decision #55 (A-16 confirmed: same account → new login takes over; different accounts at the same time). A-17…A-23 confirmed. No code change needed: this behaviour was built and tested with #53 (takeover test, two-people-at-once test, 4 simultaneous logins → 1 session).
 - **Files:** docs/DECISIONS.md, docs/SESSION_LOG.md
 - **Open items:** user creates the 4 real accounts at /installer; next is Phase 4 (presence, notes/flags, Activity page).
+
+## 2026-12-06 — [Claude] The 4 real accounts exist
+- **Asked:** The user shared a screenshot of the installer page with all 4 accounts created.
+- **Did:** Checked the screenshot: 4 active accounts on the live Supabase database (bety, martha, selam, tiruneshdibaba). From now on, archiving a field that holds data needs all 4 of them to approve (Decision 18). No code change.
+- **Files:** docs/SESSION_LOG.md
+- **Open items:** each member should log in once and may change their PIN on the Account page; the installer page can be locked (button) when not needed; next is Phase 4.

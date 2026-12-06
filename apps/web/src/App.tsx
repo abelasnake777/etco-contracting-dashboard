@@ -12,6 +12,7 @@ import { ServicesPage } from './pages/ServicesPage';
 import { FormBuilderPage } from './pages/FormBuilderPage';
 import { ProvidersPage } from './pages/ProvidersPage';
 import { ActivityPage } from './pages/ActivityPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ReportEditorPage, ReportViewPage, ReportsPage } from './pages/ReportsPage';
 
 function RequireLogin({ children }: { children: React.ReactNode }) {
@@ -43,6 +44,7 @@ export function App() {
               <Route path="/services/:id" element={<FormBuilderPage />} />
               <Route path="/providers" element={<ProvidersPage />} />
               <Route path="/activity" element={<ActivityPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/reports/:id" element={<ReportEditorPage />} />
             </Route>

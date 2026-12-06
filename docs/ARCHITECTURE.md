@@ -94,9 +94,24 @@ Two schemas:
 
 ## 6. Security
 - `.env` is git-ignored. `.env.example` is committed.
-- Per-PC database roles: `etco_pc_<n>`, each a member of group role `etco_app`, which owns schemas `core` and `data`. Revoking a PC means dropping its role. The audit log is append-only for `etco_app`. Only the installer's `etco_owner` role can run maintenance.
+- Per-PC database roles (`npm run pc:role`, A-33):
+  - Each PC logs in as `etco_pc_<n>`, a member of group role `etco_app` with `SET ROLE etco_app` at login. Objects any PC creates (form-builder tables) are therefore owned by `etco_app`, and every PC can change them.
+  - `etco_app` owns schemas `core` and `data` and all their tables, except `core.audit_log`. That table stays owned by the installer's admin login (on Supabase, `postgres`); `etco_app` has only SELECT and INSERT on it. The append-only trigger plus missing UPDATE/DELETE/ALTER rights mean no PC can change history.
+  - Revoking a PC: `pc:role revoke <n>` (NOLOGIN plus ending its sessions).
+  - Passwords are set as SCRAM verifiers computed locally, so they never appear in SQL or server logs. The per-PC `.env` is written to the git-ignored `pc-envs/` with mode 600.
+  - Maintenance (restore, new roles, a migration touching `audit_log`) uses the admin login.
 - The port is bound to `127.0.0.1` only, so the app is not reachable from the LAN.
 - Session and PIN brute-force protections are in SPEC §2.
+
+## 6b. Exports and backups (Phase 6)
+- **Word:** `exports/word.ts` (docx library). The browser redraws each chart off-screen in the light theme and sends PNGs (`html-to-image`). The server checks the PNG signature (≤ 40 MB request) and builds the document from the live report result.
+- **Excel:** `exports/excel.ts` (exceljs), built from the same cached bulk facts as the reports (`loadFacts` keeps every record's values).
+- **Backup:** `backup/backup.ts` takes one REPEATABLE READ, READ ONLY transaction. Postgres serialises every table with `json_agg`; the definitions of the `data` tables (columns, constraints, indexes) come from the catalog.
+- **Restore** (CLI only, empty database, same migrations):
+  - It checks every table, column type, constraint and index in the file against the shapes the app itself creates, so a tampered file can't run SQL.
+  - It drops the core foreign keys during the load (`fields` ↔ `field_groups` refer to each other), inserts with `json_populate_recordset … overriding system value`, then re-adds the keys, which re-checks every row.
+  - It moves identity counters on, and closes open sessions.
+- **Daily backups:** `backup/run.ts` checks every 30 minutes; files go to `BACKUP_DIR` (Docker volume `./backups`).
 
 ## 7. Repository layout (planned)
 ```

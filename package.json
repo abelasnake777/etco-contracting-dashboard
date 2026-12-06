@@ -1,6 +1,6 @@
 {
   "name": "etco-contracting-dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "ETCO Logistics Contracting Dashboard (internal, 4 users)",
   "workspaces": [
@@ -23,9 +23,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "setup:db": "npm run build -w @etco/shared && npm run setup:db -w @etco/server",
-    "user:create": "npm run build -w @etco/shared && npm run user:create:dev -w @etco/server"
+    "user:create": "npm run build -w @etco/shared && npm run user:create:dev -w @etco/server",
+    "backup:restore": "npm run build -w @etco/shared && npm run backup:restore -w @etco/server --",
+    "backup:create": "npm run build -w @etco/shared && npm run backup:create -w @etco/server",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "pc:role": "npm run build -w @etco/shared && npm run pc:role -w @etco/server --"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "prettier": "^3.10.2"
   }
 }

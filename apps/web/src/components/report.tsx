@@ -5,6 +5,7 @@ import {
   DATASETS,
   PROVIDER_ROLE_LABELS,
   formatBothCalendars,
+  highlightLines,
   type ChartKind,
   type DatasetKey,
   type MoneyValue,
@@ -195,36 +196,9 @@ export function Highlights({ r }: { r: ReportResult }) {
         <div key={s.serviceId} className="rounded-xl border border-line p-4">
           <h4 className="mb-1 font-semibold text-primary-strong">{s.serviceName}</h4>
           <ul className="list-disc space-y-0.5 pl-5 text-sm">
-            {s.eois > 0 && (
-              <li>
-                {s.eois} EOI{s.eois > 1 ? 's' : ''} launched; {s.shortlisted} service provider
-                {s.shortlisted === 1 ? '' : 's'} shortlisted.
-              </li>
-            )}
-            {s.rfqs > 0 && (
-              <li>
-                {s.rfqs} RFQ{s.rfqs > 1 ? 's' : ''}
-                {s.addenda ? ` and ${s.addenda} addendum RFQ${s.addenda > 1 ? 's' : ''}` : ''}.
-              </li>
-            )}
-            {s.agreements > 0 && (
-              <li>
-                {s.agreements} agreement{s.agreements > 1 ? 's' : ''} worth {moneyText(s.value)}.
-              </li>
-            )}
-            {s.extensions > 0 && (
-              <li>
-                {s.extensions} contract extension{s.extensions > 1 ? 's' : ''}.
-              </li>
-            )}
-            {s.measures > 0 && (
-              <li>
-                {s.measures} contractual measure{s.measures > 1 ? 's' : ''}.
-              </li>
-            )}
-            {!s.eois && !s.rfqs && !s.agreements && (
-              <li className="text-muted">{s.records} record(s), no figures yet.</li>
-            )}
+            {highlightLines(s).map((l) => (
+              <li key={l}>{l}</li>
+            ))}
           </ul>
         </div>
       ))}

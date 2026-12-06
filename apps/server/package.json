@@ -1,6 +1,6 @@
 {
   "name": "@etco/server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -13,13 +13,18 @@
     "test": "vitest run",
     "setup:db": "tsx src/cli/setup-env.ts",
     "user:create": "node dist/cli/user-create.js",
-    "user:create:dev": "tsx --env-file-if-exists=../../.env src/cli/user-create.ts"
+    "user:create:dev": "tsx --env-file-if-exists=../../.env src/cli/user-create.ts",
+    "backup:restore": "tsx --env-file-if-exists=../../.env src/cli/backup-restore.ts",
+    "backup:create": "tsx --env-file-if-exists=../../.env src/cli/backup-create.ts",
+    "pc:role": "tsx --env-file-if-exists=../../.env src/cli/pc-role.ts"
   },
   "dependencies": {
-    "@etco/shared": "0.1.0",
+    "@etco/shared": "1.0.0",
     "@fastify/cookie": "^11.1.5",
-    "@fastify/static": "^8.3.0",
+    "@fastify/static": "^11.0.0",
     "bcryptjs": "^3.0.3",
+    "docx": "^9.16.2",
+    "exceljs": "^4.4.0",
     "fastify": "^5.12.8",
     "kysely": "^0.28.20",
     "pg": "^8.23.1",
@@ -28,6 +33,7 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
+    "jszip": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"

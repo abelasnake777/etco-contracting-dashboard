@@ -1,6 +1,6 @@
 {
   "name": "@etco/web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@etco/shared": "0.1.0",
+    "@etco/shared": "1.0.0",
     "@tanstack/react-query": "^5.108.5",
+    "html-to-image": "^1.11.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7"

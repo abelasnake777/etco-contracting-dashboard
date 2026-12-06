@@ -120,4 +120,23 @@
 - **A-28** · **Narrative text** allows only bold, italic, underline, bullet/numbered lists, paragraphs and headings. Anything else (links, images, scripts, styles) is stripped when saved.
 - **A-29** · Flag labels offered: *Needs review*, *Important*, *Check value*, or a custom label. Any member can resolve any flag, with an optional note on how.
 
-_(append here: #57, …)_
+57. **2026-12-06 · A-24 … A-29 confirmed; Phases 6 + 7 go-ahead** — The user approved A-24 … A-29 in full and asked for Phase 6 (exports and backups) and Phase 7 (polish and release).
+
+### Assumptions made in Phases 6–7 (tell me if any should change)
+- **A-30** · **Word export:** charts are inserted as pictures drawn in the light theme, whatever theme the member uses. "Contract value per service area" always also gets its % table (as in the reference report). A chart set to "table" becomes a Word table.
+- **A-31** · **Excel export:**
+  - Money fields get two columns (amount, currency).
+  - Date ranges get two columns (start, end).
+  - Each repeating group goes in one cell as numbered lines.
+  - Values hidden by "show only if" are left blank.
+  - Archived fields are left out of Excel; the JSON backup still has them.
+- **A-32** · **Backups:**
+  - Every PC makes its own daily backup in its `backups` folder. The newest 30 automatic ones are kept; manual backups are never deleted automatically.
+  - Who's-online and edit locks are not backed up.
+  - A restore needs an empty database and the same app version.
+  - After a restore everyone is logged out.
+- **A-33** · **Database roles:** the activity log belongs to the installer's admin login. The PCs (`etco_app`) can only read it and add to it, never change or delete it. A future update that changes the activity log table itself must be started once with the admin login (the release notes will say so).
+- **A-34** · **Update notice:** each PC asks GitHub's public releases page for the latest version at most every 6 hours. If the repository is private, GitHub doesn't answer and no notice appears. It can be switched off with `UPDATE_CHECK_REPO=off`.
+- **A-35** · This release is **v1.0.0**. Publishing it as a GitHub Release (a `v1.0.0` tag) waits for the user's go-ahead.
+
+_(append here: #58, …)_

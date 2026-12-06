@@ -13,6 +13,8 @@ import { accountRoutes } from './routes/account.js';
 import { installerRoutes } from './routes/installer.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { insightRoutes } from './routes/insights.js';
+import { exportRoutes } from './routes/exports.js';
+import { systemRoutes } from './routes/system.js';
 import { makeRequireAuth, registerAuth } from './auth/plugin.js';
 
 export interface AppDeps {
@@ -21,6 +23,11 @@ export interface AppDeps {
   version: string;
   webDist?: string;
   installerKey?: string;
+  /** Folder for backups on this PC (Docker volume ./backups). */
+  backupDir?: string;
+  /** GitHub "owner/repo" to look for new releases in; 'off' (default) disables. */
+  updateCheckRepo?: string;
+  fetcher?: typeof fetch;
   logger?: boolean;
 }
 
@@ -63,6 +70,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   installerRoutes(app, { db: deps.db, installerKey: deps.installerKey });
   workspaceRoutes(app, { db: deps.db, requireAuth });
   insightRoutes(app, { db: deps.db, requireAuth });
+  systemRoutes(app, {
+    requireAuth,
+    version: deps.version,
+    repo: deps.updateCheckRepo ?? 'off',
+    fetcher: deps.fetcher,
+  });
+  exportRoutes(app, {
+    db: deps.db,
+    requireAuth,
+    webDist: deps.webDist,
+    backupDir: deps.backupDir ?? './backups',
+    version: deps.version,
+  });
 
   // Serve the built React app from the same origin (production / Docker).
   if (deps.webDist && existsSync(path.join(deps.webDist, 'index.html'))) {

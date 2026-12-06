@@ -3,6 +3,7 @@
 /* Purple & white palette (docs/SPEC.md §13). Components use these tokens only. */
 :root,
 [data-theme='light'] {
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #f6f3fc;
   --surface-2: #ede7f9;
@@ -27,6 +28,7 @@
   --series-8: #ec4647;
 }
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg: #130e1f;
   --surface: #1e1631;
   --surface-2: #2a1f45;

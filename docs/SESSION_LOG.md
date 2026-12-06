@@ -103,3 +103,31 @@
 - **Decisions:** #56; assumptions A-24 … A-29 for the user to confirm.
 - **Gotcha:** the server lists static files at start-up, so after `npm run build` restart it (Docker rebuilds always do).
 - **Next:** Phase 6 (Word/Excel export, backups), Phase 7 (polish, E2E, README).
+
+## 2026-12-06 18:00 — [Claude] Phases 6 + 7: exports, backups, roles, E2E, release tooling
+- **Asked:** "I confirm and approve A-24 to A-29. Now do Phase 6 and 7".
+- **Did:**
+  - Decision #57 (A-24 … A-29 confirmed).
+  - Phase 6:
+    - Word export in the Quarterly Highlights layout; charts are redrawn off-screen in the light theme and sent as PNG.
+    - Excel export: Filters sheet plus one sheet per service.
+    - JSON + Excel backups: button, daily automatic run, newest 30 kept.
+    - Restore CLI (empty database, validated DDL, one transaction); round-trip verified, and the app runs on the restored copy.
+    - "New version available" check (GitHub releases, 6 h cache).
+  - Phase 7:
+    - `pc:role` per-PC database roles. Verified on a Supabase-like non-superuser admin: DDL works across PCs; the audit log can't be changed or deleted; revoke works.
+    - Playwright E2E suite in the installed Chrome (6 tests, added to CI).
+    - Release and keep-alive workflows; README install guide.
+    - Accessibility fixes: field labels linked with aria-labelledby; theme button gets an aria-label.
+    - Dark-mode native controls follow the theme (color-scheme); record codes no longer wrap.
+    - Version 1.0.0.
+  - Security: upgraded `@fastify/static` 8 → 11 (high advisories).
+  - Tests: 58 server, 11 shared and 6 E2E all pass.
+- **Decisions:** #57; assumptions A-30 … A-35 for the user to confirm.
+- **Open items:**
+  - Run `pc:role` on Supabase and install the 4 PCs (README §1–2).
+  - Push tag v1.0.0 to publish the first release (waits for the user).
+  - Tick the GitHub Actions item once the first GitHub run is green.
+  - `zod` 3 has a high advisory (memory use on oversized input; the app is localhost-only, and bodies are capped at 1 MB except Word export at 40 MB). The fix is a major upgrade to zod 4, planned as a separate task.
+  - Moderate advisories in exceljs's internal zip tooling (glob/minimatch); not reachable from user input.
+- **Handoff:** live Docker on this PC still uses the admin login until README §1.6 is done.

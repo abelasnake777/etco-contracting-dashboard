@@ -30,7 +30,15 @@ import { readCell } from '../records/service.js';
 type Row = Record<string, unknown>;
 const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString() : null);
 
-const caches = new WeakMap<object, { key: string; facts: RecordFacts[]; services: ServiceDef[] }>();
+export interface FactsBundle {
+  key: string;
+  facts: RecordFacts[];
+  services: ServiceDef[];
+  /** Full form values per record id (for the Excel export). */
+  values: Map<string, RecordValues>;
+  providerName: Map<string, string>;
+}
+const caches = new WeakMap<object, FactsBundle>();
 
 async function cacheKey(db: Kysely<Database>): Promise<string> {
   const r = await sql<{ k: string }>`
@@ -45,9 +53,7 @@ async function cacheKey(db: Kysely<Database>): Promise<string> {
   return r.rows[0]!.k;
 }
 
-export async function loadFacts(
-  db: Kysely<Database>,
-): Promise<{ facts: RecordFacts[]; services: ServiceDef[] }> {
+export async function loadFacts(db: Kysely<Database>): Promise<FactsBundle> {
   const key = await cacheKey(db);
   const hit = caches.get(db);
   if (hit?.key === key) return hit;
@@ -130,10 +136,12 @@ export async function loadFacts(
 
   const byService = new Map(loaded.map((l) => [l.def.id, l]));
   const facts: RecordFacts[] = [];
+  const valuesBy = new Map<string, RecordValues>();
   for (const rec of records) {
     const l = byService.get(String(rec.service_id));
     if (!l) continue;
     const values = assemble(l, String(rec.id), tableRows, linkRows);
+    valuesBy.set(String(rec.id), values);
     facts.push(
       flatten(l.def, values, {
         id: String(rec.id),
@@ -149,7 +157,13 @@ export async function loadFacts(
       }),
     );
   }
-  const entry = { key, facts, services: loaded.map((l) => l.def) };
+  const entry: FactsBundle = {
+    key,
+    facts,
+    services: loaded.map((l) => l.def),
+    values: valuesBy,
+    providerName,
+  };
   caches.set(db, entry);
   return entry;
 }

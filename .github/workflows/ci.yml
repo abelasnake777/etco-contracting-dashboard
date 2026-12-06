@@ -27,5 +27,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Browser end-to-end tests (installed Google Chrome, local database)
+        run: npm run e2e
+      - name: Keep E2E traces if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/test-results
+          retention-days: 7
       - name: Docker image builds
         run: docker build -t etco-dashboard:ci .

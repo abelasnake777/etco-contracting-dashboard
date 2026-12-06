@@ -14,3 +14,8 @@ coverage/
 # local agent settings
 .claude/settings.local.json
 tempo.txt
+e2e/test-results/
+playwright-report/
+# per-PC settings files written by pc:role (contain passwords)
+pc-envs/
+test-results/

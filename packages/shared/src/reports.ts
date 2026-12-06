@@ -293,3 +293,31 @@ export const DEFAULT_REPORT: ReportDefinition = {
     { id: 's7', type: 'records', title: 'Detailed data' },
   ],
 };
+
+/** Plain-text money list, e.g. "2,500 USD + 40,000 ETB". Currencies are never added together. */
+export function moneyListText(list: MoneyValue[]): string {
+  if (!list.length) return '—';
+  return list
+    .map((m) =>
+      `${(m.amount ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${m.currency ?? ''}`.trim(),
+    )
+    .join(' + ');
+}
+
+/** Bullet sentences for one service's highlights (used by the web page and the Word export). */
+export function highlightLines(s: ReportResult['perService'][number]): string[] {
+  const out: string[] = [];
+  const pl = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  if (s.eois > 0)
+    out.push(
+      `${pl(s.eois, 'EOI')} launched; ${pl(s.shortlisted, 'service provider')} shortlisted.`,
+    );
+  if (s.rfqs > 0)
+    out.push(`${pl(s.rfqs, 'RFQ')}${s.addenda ? ` and ${pl(s.addenda, 'addendum RFQ')}` : ''}.`);
+  if (s.agreements > 0)
+    out.push(`${pl(s.agreements, 'agreement')} worth ${moneyListText(s.value)}.`);
+  if (s.extensions > 0) out.push(`${pl(s.extensions, 'contract extension')}.`);
+  if (s.measures > 0) out.push(`${pl(s.measures, 'contractual measure')}.`);
+  if (!out.length) out.push(`${pl(s.records, 'record')}, no figures yet.`);
+  return out;
+}

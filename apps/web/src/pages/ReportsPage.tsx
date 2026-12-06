@@ -14,6 +14,7 @@ import {
 import { api } from '../api';
 import { errMsg, LIVE_MS, useServices } from '../data';
 import { FilterPanel, NarrativeEditor, ReportView } from '../components/report';
+import { ExportButtons } from '../components/ExportButtons';
 import { Alert, Button, Field, Input, fmtDateTime } from '../components/ui';
 
 /** Strips empty filter values so the server only sees real choices. */
@@ -275,6 +276,12 @@ export function ReportEditorPage() {
           <Link to={`/reports/${id}/view`}>
             <Button variant="secondary">View only</Button>
           </Link>
+          <ExportButtons
+            def={{ ...def, filters: cleanFilters(def.filters) }}
+            result={run.data}
+            serviceOrder={services.map((s) => s.id)}
+            onMessage={setMsg}
+          />
           <Button variant="ghost" onClick={() => void save(true)}>
             Archive
           </Button>
@@ -414,6 +421,7 @@ export function ReportViewPage() {
     refetchInterval: LIVE_MS,
   });
   const run = useReportRun(saved.data?.definition.filters ?? {});
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null);
   if (saved.isError)
     return (
       <div className="p-8">
@@ -423,6 +431,14 @@ export function ReportViewPage() {
   return (
     <div className="min-h-full bg-bg">
       <div className="no-print fixed top-3 right-4 z-20 flex gap-2">
+        {saved.data && (
+          <ExportButtons
+            def={saved.data.definition}
+            result={run.data}
+            serviceOrder={services.map((s) => s.id)}
+            onMessage={setMsg}
+          />
+        )}
         <Button variant="secondary" onClick={() => window.print()}>
           Print
         </Button>
@@ -431,6 +447,11 @@ export function ReportViewPage() {
         </Link>
       </div>
       <div className="mx-auto max-w-6xl px-10 py-10">
+        {msg && (
+          <div className="no-print mb-4">
+            <Alert tone={msg.tone}>{msg.text}</Alert>
+          </div>
+        )}
         {saved.data && run.data ? (
           <ReportView
             def={saved.data.definition}

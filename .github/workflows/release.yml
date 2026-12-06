@@ -1,0 +1,44 @@
+name: Release
+# Push a tag like v1.0.0 (matching package.json "version") to build, test and publish a
+# GitHub Release. Each PC sees "New version available" and updates with:
+#   git pull && docker compose up -d --build
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: etco
+          POSTGRES_PASSWORD: etco
+          POSTGRES_DB: etco
+        ports: ['54329:5432']
+        options: >-
+          --health-cmd "pg_isready -U etco" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag matches package.json version
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          [ "$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match package.json $v"; exit 1; }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run e2e
+      - run: docker build -t etco-dashboard:${{ github.ref_name }} .
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "ETCO Contracting Dashboard $GITHUB_REF_NAME" --generate-notes --verify-tag

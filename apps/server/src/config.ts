@@ -15,6 +15,8 @@ const EnvSchema = z.object({
   HOST: z.string().default('127.0.0.1'),
   BACKUP_DIR: z.string().default('./backups'),
   WEB_DIST: z.string().optional(),
+  /** GitHub repository checked for new releases (Decision 40); "off" disables. */
+  UPDATE_CHECK_REPO: z.string().default('abelasnake777/etco-contracting-dashboard'),
   NODE_ENV: z.string().default('development'),
 });
 

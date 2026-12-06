@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useTheme } from '../useTheme';
@@ -5,6 +6,7 @@ import { api } from '../api';
 import { Alert } from './ui';
 import { ArchiveRequestsBanner } from './ArchiveRequestsBanner';
 import { WhosOnline } from './WhosOnline';
+import { useVersion } from '../pages/SettingsPage';
 import { usePresence } from '../data';
 
 const NAV: { to: string; label: string; ready: boolean }[] = [
@@ -14,6 +16,7 @@ const NAV: { to: string; label: string; ready: boolean }[] = [
   { to: '/providers', label: 'Providers', ready: true },
   { to: '/reports', label: 'Reports', ready: true },
   { to: '/activity', label: 'Activity', ready: true },
+  { to: '/settings', label: 'Settings', ready: true },
 ];
 
 export function Shell() {
@@ -67,6 +70,7 @@ export function Shell() {
             onClick={toggleTheme}
             className="rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"
             title="Switch theme"
+            aria-label="Switch theme"
           >
             {theme === 'light' ? '🌙' : '☀️'}
           </button>
@@ -98,9 +102,36 @@ export function Shell() {
         </div>
       )}
       <ArchiveRequestsBanner />
+      <UpdateBanner />
       <main className="flex-1 overflow-auto p-6">
         <Outlet />
       </main>
+    </div>
+  );
+}
+
+/** "New version vX.Y available" (Decision 40). Dismissed per version on this PC. */
+function UpdateBanner() {
+  const { data } = useVersion();
+  const key = `etco.update.dismissed.${data?.latest ?? ''}`;
+  const [hidden, setHidden] = useState(() => localStorage.getItem(key) === '1');
+  if (!data?.updateAvailable || hidden || localStorage.getItem(key) === '1') return null;
+  return (
+    <div className="no-print border-b border-line bg-surface px-6 py-2 text-sm">
+      New version <b>{data.latest}</b> is available (this PC has {data.version}). Update in the app
+      folder with <code className="rounded bg-surface-2 px-1.5 py-0.5">{data.updateCommand}</code>.{' '}
+      <NavLink to="/settings" className="text-primary hover:underline">
+        Details
+      </NavLink>
+      <button
+        className="ml-3 text-muted hover:underline"
+        onClick={() => {
+          localStorage.setItem(key, '1');
+          setHidden(true);
+        }}
+      >
+        Dismiss
+      </button>
     </div>
   );
 }

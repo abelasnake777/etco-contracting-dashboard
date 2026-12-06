@@ -502,7 +502,7 @@ export function sanitizeHtml(html: string): string {
       return m.startsWith('</') ? `</${t}>` : t === 'br' ? '<br>' : `<${t}>`;
     });
 }
-function cleanDefinition(raw: unknown): ReportDefinition {
+export function cleanDefinition(raw: unknown): ReportDefinition {
   const d = definitionSchema.parse(raw) as ReportDefinition;
   return {
     ...d,

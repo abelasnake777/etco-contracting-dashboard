@@ -6,6 +6,7 @@ import { seedBuiltinServices } from './forms/seed.js';
 import { DbStatus } from './state.js';
 import { buildApp } from './app.js';
 import { sweepInactiveSessions } from './auth/sessions.js';
+import { scheduleDailyBackup } from './backup/run.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -24,6 +25,8 @@ async function main() {
     version: pkg.version,
     webDist: cfg.WEB_DIST,
     installerKey: cfg.INSTALLER_KEY,
+    backupDir: cfg.BACKUP_DIR,
+    updateCheckRepo: cfg.UPDATE_CHECK_REPO,
   });
   await app.listen({ host: cfg.HOST, port: cfg.APP_PORT });
 
@@ -65,6 +68,12 @@ async function main() {
     };
     await sweep();
     setInterval(sweep, 60_000).unref();
+
+    // Daily automatic backup into ./backups on this PC (newest 30 kept).
+    scheduleDailyBackup(db, cfg.BACKUP_DIR, pkg.version, {
+      info: (m) => app.log.info(m),
+      warn: (m) => app.log.warn(redact(m)),
+    });
   })();
 
   const shutdown = async (signal: string) => {

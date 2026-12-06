@@ -345,11 +345,14 @@ export function FieldInput({
   value,
   onChange,
   disabled,
+  labelId,
 }: {
   f: FieldDef;
   value: FieldValue | undefined;
   onChange: (v: FieldValue) => void;
   disabled?: boolean;
+  /** id of the visible label, so assistive tech (and tests) can find the control by name. */
+  labelId?: string;
 }) {
   const ro = disabled || !!f.archivedAt || f.type === 'calc';
   const choices = (f.options.choices ?? []).filter(
@@ -360,6 +363,7 @@ export function FieldInput({
     case 'reference':
       return (
         <input
+          aria-labelledby={labelId}
           className={box}
           disabled={ro}
           placeholder={f.options.placeholder}
@@ -370,6 +374,7 @@ export function FieldInput({
     case 'longtext':
       return (
         <textarea
+          aria-labelledby={labelId}
           className={`${box} min-h-20`}
           disabled={ro}
           value={(value as string) ?? ''}
@@ -381,6 +386,7 @@ export function FieldInput({
       return (
         <div className="flex items-center gap-2">
           <input
+            aria-labelledby={labelId}
             className={box}
             type="number"
             step={f.rules.integer ? 1 : 'any'}
@@ -426,6 +432,7 @@ export function FieldInput({
     case 'select':
       return (
         <select
+          aria-labelledby={labelId}
           className={box}
           disabled={ro}
           value={(value as string) ?? ''}
@@ -499,10 +506,10 @@ export function FieldInput({
   }
 }
 
-function Label({ f, issue }: { f: FieldDef; issue?: Issue }) {
+function Label({ f, issue, id }: { f: FieldDef; issue?: Issue; id?: string }) {
   return (
     <div className="mb-1 flex items-baseline gap-2">
-      <span className="text-sm font-medium">
+      <span id={id} className="text-sm font-medium">
         {f.label}
         {f.rules.required && <span className="text-danger"> *</span>}
       </span>
@@ -546,8 +553,9 @@ export function ProcessForm({
           if (!isVisible(f.visibility, values.fields)) return null;
           return (
             <div key={`f${f.id}`} className="max-w-3xl">
-              <Label f={f} issue={issueAt(f.key)} />
+              <Label f={f} issue={issueAt(f.key)} id={`lbl-${f.id}`} />
               <FieldInput
+                labelId={`lbl-${f.id}`}
                 f={f}
                 value={values.fields[f.key]}
                 disabled={disabled}
@@ -647,8 +655,9 @@ function GroupEditor({
                       : ''
                   }
                 >
-                  <Label f={f} issue={issueAt(`[${i}].${f.key}`)} />
+                  <Label f={f} issue={issueAt(`[${i}].${f.key}`)} id={`lbl-${f.id}-${i}`} />
                   <FieldInput
+                    labelId={`lbl-${f.id}-${i}`}
                     f={f}
                     value={row.values[f.key]}
                     disabled={disabled}

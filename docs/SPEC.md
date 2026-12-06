@@ -267,12 +267,21 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 - Report designer: all filters, sections (headline figures, chart with a choice of dataset and chart type, highlights per service, narrative text, detailed data table, activity per member) that can be added, removed and reordered, rich-text narrative, live preview.
 - View-only mode (`/reports/:id/view`): the report alone, full screen, with Print.
 
+### 10.5 As built (Phase 6, A-30, A-31)
+- Report designer and view-only mode: **⤓ Word** (Quarterly Highlights layout, WFP logo banner, Performance Summary tiles, charts as pictures, % table, highlights, narrative, appendix tables, page numbers) and **⤓ Excel** (data only: a "Filters" sheet, then one sheet per service).
+- Settings → "Export all records to Excel".
+
 ## 11. Backups (Decision 38)
 - **Manual**: an *Export backup* button gives a **JSON** file (complete and restorable, including form definitions, data, providers, notes and audit) and an **Excel** copy (readable).
 - **Automatic**: a daily backup to `./backups/` on the host PC, through a Docker volume. The last 30 are kept.
 - **Restore**: CLI only (`npm run backup:restore`), run by the installer into an empty database. This prevents restoring over live data by accident.
 
 ---
+
+### 11.1 As built (Phase 6, A-32)
+- Settings → Backups: **Make backup now and download** (JSON + Excel), and a list of this PC's backups with download links.
+- Daily automatic backup on every PC (checked every 30 minutes); the newest 30 automatic backups are kept.
+- `npm run backup:restore -- <file>` (empty database only, type RESTORE, one transaction). `npm run backup:create` makes one from the command line.
 
 ## 12. Deployment and running (Decisions 33–40)
 
@@ -284,6 +293,11 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 - **Free-tier keep-alive**: Supabase pauses free projects after 7 days without activity. Each running app touches the database, and an optional GitHub Actions scheduled workflow pings it every 3 days so it never pauses during holidays.
 
 ---
+
+### 12.1 As built (Phase 7, A-33, A-34)
+- `npm run pc:role -- create|rotate|revoke <n> | list`: per-PC login roles inside group `etco_app`. The `.env` for each PC is written to `pc-envs/` (git-ignored) and never printed.
+- "New version available" banner and Settings → Version; GitHub *Release* workflow on `v*` tags; optional *Keep the database awake* workflow.
+- README: installer setup, per-PC install, updates, restore, revoking a PC, troubleshooting.
 
 ## 13. User interface (Decisions 41–43)
 - English only · **desktop only** (≥ 1366 px) · **light and dark themes**, switchable per user and remembered.

@@ -2,7 +2,7 @@
 
 > Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
 
-**Status:** ✅ Phases 2–5 complete 2026-12-06 (form builder, records, providers, collaboration, reports) · ▶ Phase 6 next (exports and backups) · **Version target:** v1.0
+**Status:** ✅ Phases 0–7 complete 2026-12-06 · v1.0.0 ready · ▶ next: per-PC roles on Supabase + install on the 4 PCs (README §1–2), then tag v1.0.0 · **Version target:** v1.0
 
 ## Prerequisites (user)
 - [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
@@ -56,15 +56,15 @@
 - [x] Report designer, saved reports, narrative editor, view-only mode
 
 ## Phase 6 — Exports and backups (~5 h)
-- [ ] Word export (Quarterly Highlights layout, WFP logo, charts)
-- [ ] Excel export (one sheet per service, data only)
-- [ ] JSON + Excel backup (manual + daily, keep 30), CLI restore
+- [x] Word export (Quarterly Highlights layout, WFP logo, charts)
+- [x] Excel export (one sheet per service, data only)
+- [x] JSON + Excel backup (manual + daily, keep 30), CLI restore (round-trip verified into an empty database)
 
 ## Phase 7 — Polish and release (~5 h)
-- [ ] Purple/white light and dark theme, final UI pass
-- [ ] End-to-end tests (login, record, lock conflict, add field, exports)
-- [ ] README install guide for the 4 PCs; per-PC role setup script
-- [ ] GitHub Actions: build, test, release; optional keep-alive workflow
+- [x] Purple/white light and dark theme, final UI pass
+- [x] End-to-end tests (login, record, lock conflict, add field, exports): Playwright in the installed Chrome, 6 tests, also in CI
+- [x] README install guide for the 4 PCs; per-PC role setup script (verified on a Supabase-like non-superuser admin)
+- [ ] GitHub Actions: build, test, release; optional keep-alive workflow _(written and the steps pass locally; tick once the first GitHub run is green; release publishes on the first v* tag, which waits for the user)_
 - [ ] Pin Supabase's root CA certificate (`DATABASE_CA_CERT`) so the TLS certificate is verified, not just encrypted
 - [ ] v1.0 release
 

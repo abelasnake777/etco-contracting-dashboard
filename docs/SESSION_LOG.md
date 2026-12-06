@@ -39,3 +39,9 @@
 - **Did:** Explained the Direct tab → Session pooler. Added a guided `npm run setup:db` command: paste the string, type the password hidden, and it URL-encodes the password, adds sslmode=require, warns on the IPv6 direct address, tests the connection with clear error hints, and only then writes `.env` (backup kept). Tests for URL building (11 server tests pass). Verified end to end against local Postgres: wrong password leaves .env unchanged, right password saves it. README updated.
 - **Files:** apps/server/src/cli/setup-env.ts, apps/server/src/config.ts, apps/server/test/config.test.ts, apps/server/package.json, package.json, README.md
 - **Open items:** user runs `npm run setup:db` with the real Supabase string, then `docker compose up -d --build` → confirm green screen; then Phase 1.
+
+## 2026-12-06 — [Claude] Fixed setup:db for Supabase's [YOUR-DATABASE-PASSWORD] placeholder
+- **Asked:** Should the real string (with `[YOUR-DATABASE-PASSWORD]`) be pasted as is? How would it look with a password like `Pa$$w0rd`?
+- **Did:** Found that setup:db only recognised `[YOUR-PASSWORD]`. Broadened the pattern (PASSWORD_PLACEHOLDER) and added a test using the exact string shape and a `$` password (12 server tests pass). Re-verified end to end locally. Explained the manual URL-encoding (`$` → `%24`).
+- **Files:** apps/server/src/config.ts, apps/server/src/cli/setup-env.ts, apps/server/test/config.test.ts
+- **Open items:** user runs `npm run setup:db` with the real string, then `docker compose up -d --build` and reports the screen.

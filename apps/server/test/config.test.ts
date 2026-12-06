@@ -60,6 +60,15 @@ describe('buildDatabaseUrl (setup:db)', () => {
     // round-trips back to the exact password
     expect(decodeURIComponent(new URL(url).password)).toBe('p@ss:w/rd#1');
   });
+  it('accepts the [YOUR-DATABASE-PASSWORD] placeholder and a password with $ signs', () => {
+    const real =
+      'postgresql://postgres.rxwqbtmyfqmrihzlizha:[YOUR-DATABASE-PASSWORD]@aws-1-eu-west-1.pooler.supabase.com:5432/postgres';
+    const url = buildDatabaseUrl(real, 'Pa$$w0rd');
+    expect(url).toBe(
+      'postgresql://postgres.rxwqbtmyfqmrihzlizha:Pa%24%24w0rd@aws-1-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require',
+    );
+    expect(decodeURIComponent(new URL(url).password)).toBe('Pa$$w0rd');
+  });
   it('leaves local URLs without TLS and rejects non-URLs', () => {
     expect(buildDatabaseUrl('postgresql://etco:etco@127.0.0.1:54329/etco', '')).not.toContain(
       'sslmode',

@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { buildDatabaseUrl, loadConfig, redact } from '../config.js';
+import { PASSWORD_PLACEHOLDER, buildDatabaseUrl, loadConfig, redact } from '../config.js';
 import { createDb, createPool, ping } from '../db.js';
 import { sql } from 'kysely';
 
@@ -60,7 +60,7 @@ async function main() {
   console.log('In Supabase: Connect → "Direct" tab → choose "Session pooler" → copy the string.\n');
 
   const pasted = await ask('1) Paste the connection string and press Enter:\n> ');
-  const needsPw = /\[YOUR[-_]PASSWORD\]/i.test(pasted);
+  const needsPw = PASSWORD_PLACEHOLDER.test(pasted);
   const password = needsPw
     ? await ask('2) Type the database password (hidden) and press Enter: ', true)
     : '';

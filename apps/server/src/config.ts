@@ -64,6 +64,9 @@ export function redact(text: string): string {
  * Builds DATABASE_URL from a string pasted from Supabase (with its [YOUR-PASSWORD]
  * placeholder) plus the password: URL-encodes the password and turns TLS on for Supabase.
  */
+/** Matches Supabase's password placeholders: [YOUR-PASSWORD], [YOUR-DATABASE-PASSWORD], [YOUR_PASSWORD]… */
+export const PASSWORD_PLACEHOLDER = /\[YOUR[-_ ]?(?:DB[-_ ]?|DATABASE[-_ ]?)?PASSWORD\]/i;
+
 export function buildDatabaseUrl(pasted: string, password: string): string {
   const cleaned = pasted.trim().replace(/^["']|["']$/g, '');
   if (!/^postgres(ql)?:\/\//.test(cleaned)) {
@@ -71,8 +74,8 @@ export function buildDatabaseUrl(pasted: string, password: string): string {
       'That does not look like a connection string. It must start with postgresql://',
     );
   }
-  // Supabase shows the password as a placeholder: [YOUR-PASSWORD] or [YOUR_PASSWORD].
-  const placeholder = /\[YOUR[-_]PASSWORD\]/i;
+  // Supabase shows the password as a placeholder, e.g. [YOUR-PASSWORD] or [YOUR-DATABASE-PASSWORD].
+  const placeholder = PASSWORD_PLACEHOLDER;
   const withPw = placeholder.test(cleaned) ? cleaned.replace(placeholder, '__PW__') : cleaned; // password already inside (or none needed)
   const url = new URL(withPw.replace('__PW__', 'placeholder'));
   if (placeholder.test(cleaned)) url.password = encodeURIComponent(password);

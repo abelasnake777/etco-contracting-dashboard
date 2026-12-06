@@ -1,22 +1,26 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useTheme } from '../useTheme';
 import { api } from '../api';
 import { Alert } from './ui';
 import { ArchiveRequestsBanner } from './ArchiveRequestsBanner';
+import { WhosOnline } from './WhosOnline';
+import { usePresence } from '../data';
 
 const NAV: { to: string; label: string; ready: boolean }[] = [
   { to: '/', label: 'Dashboard', ready: true },
   { to: '/records', label: 'Records', ready: true },
   { to: '/services', label: 'Services & Forms', ready: true },
   { to: '/providers', label: 'Providers', ready: true },
-  { to: '/reports', label: 'Reports', ready: false },
-  { to: '/activity', label: 'Activity', ready: false },
+  { to: '/reports', label: 'Reports', ready: true },
+  { to: '/activity', label: 'Activity', ready: true },
 ];
 
 export function Shell() {
   const { me, logout, minutesLeft } = useAuth();
   const [theme, setTheme] = useTheme();
+  const loc = useLocation();
+  usePresence(loc.pathname.replace(/[^a-zA-Z0-9/_-]/g, '') || '/');
 
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
@@ -58,6 +62,7 @@ export function Shell() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
+          <WhosOnline myId={me?.user.id} />
           <button
             onClick={toggleTheme}
             className="rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"

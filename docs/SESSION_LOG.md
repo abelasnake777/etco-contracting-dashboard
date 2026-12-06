@@ -93,3 +93,13 @@
 - **Did:** Checked the screenshot: 4 active accounts on the live Supabase database (bety, martha, selam, tiruneshdibaba). From now on, archiving a field that holds data needs all 4 of them to approve (Decision 18). No code change.
 - **Files:** docs/SESSION_LOG.md
 - **Open items:** each member should log in once and may change their PIN on the Account page; the installer page can be locked (button) when not needed; next is Phase 4.
+
+## 2026-12-06 17:00 — [Claude] Phases 4 + 5: collaboration, dashboard and reports
+- **Asked:** "ok do Phase 4 and also Phase 5".
+- **Did:**
+  - Server: presence, threaded notes, flags, Activity feed, members (`collab.ts`); report engine with all 9 filters + named periods, bulk fact loading by field role, saved reports with version check, narrative sanitising (`reports/`); routes in `routes/insights.ts`; 48 server tests pass (new `insights.test.ts`).
+  - Web: Who's online in the top bar; record page viewer line, lock wording and notes/flags panel; Activity page; dashboard; Reports list, designer and view-only mode; hand-made SVG charts with a validated palette (light + dark).
+  - Browser-tested on the throwaway local DB with two test users: presence, note reply, flag resolve, Activity, filters, narrative, save, view-only, dark mode. No app console errors.
+- **Decisions:** #56; assumptions A-24 … A-29 for the user to confirm.
+- **Gotcha:** the server lists static files at start-up, so after `npm run build` restart it (Docker rebuilds always do).
+- **Next:** Phase 6 (Word/Excel export, backups), Phase 7 (polish, E2E, README).

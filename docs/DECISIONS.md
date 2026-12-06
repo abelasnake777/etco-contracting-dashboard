@@ -110,4 +110,14 @@
 
 55. **2026-12-06 · A-16 and A-17 … A-23 confirmed** — **A-16 confirmed:** when the *same* account logs in on another PC, the new login takes over and the old PC is told why. *Different* accounts can be logged in at the same time (as #53). The user approved **A-17 … A-23 in full**.
 
-_(append here: #56, …)_
+56. **2026-12-06 · Phases 4 + 5 go-ahead** — The user asked for Phase 4 (collaboration) and Phase 5 (reports and dashboard).
+
+### Assumptions made in Phases 4–5 (tell me if any should change)
+- **A-24** · The **period filter (d)** keeps a record when **any** of its round dates falls inside the period: EOI or RFQ launch/closing, award date, or a contractual-measure date. Measures are counted by their own date inside the period.
+- **A-25** · A **USD total** ("≈ … USD") is shown only when every contract value is in USD or carries an exchange rate. Otherwise each currency is listed separately and never added together.
+- **A-26** · **Who's online:** a PC counts as online while it has sent a heartbeat in the last **30 seconds** (it sends one every 5 s). Edit start/stop (lock) events are **hidden in Activity by default** and shown with a tick-box.
+- **A-27** · **Saved reports** save only the layout, filters and narrative; numbers are always recalculated live. If two members save the same report, the second save is refused and names who saved first (no silent overwrite).
+- **A-28** · **Narrative text** allows only bold, italic, underline, bullet/numbered lists, paragraphs and headings. Anything else (links, images, scripts, styles) is stripped when saved.
+- **A-29** · Flag labels offered: *Needs review*, *Important*, *Check value*, or a custom label. Any member can resolve any flag, with an optional note on how.
+
+_(append here: #57, …)_

@@ -2,7 +2,7 @@
 
 > Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
 
-**Status:** ✅ Phases 2 + 3 complete 2026-12-06 (form builder, records, providers) · ▶ Phase 4 next (collaboration) · **Version target:** v1.0
+**Status:** ✅ Phases 2–5 complete 2026-12-06 (form builder, records, providers, collaboration, reports) · ▶ Phase 6 next (exports and backups) · **Version target:** v1.0
 
 ## Prerequisites (user)
 - [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
@@ -45,15 +45,15 @@
 - [x] Currency list + money input
 
 ## Phase 4 — Collaboration (~4 h)
-- [ ] Presence heartbeat + Who's online
+- [x] Presence heartbeat + Who's online
 - [x] Exclusive record locks (60 s expiry), lock banner _(done early in Phase 3: records and forms)_
-- [ ] Notes (record/field, threaded), flags + resolve
-- [ ] Record History tab + global Activity page _(record History panel done in Phase 3; global Activity page still to do)_
+- [x] Notes (record/field, threaded), flags + resolve
+- [x] Record History tab + global Activity page
 
 ## Phase 5 — Reports and dashboard (~8 h)
-- [ ] Filter engine (all 9 filters, any combination) + named periods
-- [ ] Dashboard figures and charts
-- [ ] Report designer, saved reports, narrative editor, view-only mode
+- [x] Filter engine (all 9 filters, any combination) + named periods
+- [x] Dashboard figures and charts
+- [x] Report designer, saved reports, narrative editor, view-only mode
 
 ## Phase 6 — Exports and backups (~5 h)
 - [ ] Word export (Quarterly Highlights layout, WFP logo, charts)

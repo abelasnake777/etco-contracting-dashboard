@@ -11,6 +11,8 @@ import {
 import { api } from '../api';
 import { errMsg, LIVE_MS, useEditLock } from '../data';
 import { ProcessForm } from '../components/fields';
+import { RecordCollab, RecordPresence } from '../components/RecordCollab';
+import { useAuth } from '../auth';
 import { Alert, Button, Input, fmtDateTime } from '../components/ui';
 
 interface HistoryRow {
@@ -30,6 +32,7 @@ export function RecordPage() {
   const [params, setParams] = useSearchParams();
   const qc = useQueryClient();
   const lock = useEditLock(`record:${id}`);
+  const { me } = useAuth();
   const rec = useQuery({
     queryKey: ['record', id],
     queryFn: () =>
@@ -157,7 +160,7 @@ export function RecordPage() {
   const tabErrors = (key: string) => issues.filter((i) => i.path.startsWith(`${key}.`)).length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-7xl space-y-4">
       <div className="text-sm text-muted">
         <Link to="/records" className="hover:underline">
           Records
@@ -183,6 +186,7 @@ export function RecordPage() {
               {r.status === 'complete' ? 'Complete' : 'Incomplete'}
             </span>
           </div>
+          <RecordPresence recordId={id} myId={me?.user.id} />
         </div>
         <div className="flex gap-2">
           {editing ? (
@@ -209,8 +213,13 @@ export function RecordPage() {
 
       {lock.other && !editing && (
         <Alert tone="info">
-          ✎ {lock.other.userName} is editing this record (since {fmtDateTime(lock.other.acquiredAt)}
-          ). You can view it; Edit unlocks when they finish.
+          🔒 Locked by {lock.other.userName} since{' '}
+          {new Date(lock.other.acquiredAt).toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Africa/Addis_Ababa',
+          })}
+          . They are editing; you can view it, and Edit unlocks when they finish.
         </Alert>
       )}
       {lock.error && <Alert tone="danger">{lock.error}</Alert>}
@@ -249,49 +258,56 @@ export function RecordPage() {
         </div>
       )}
 
-      <div className="flex gap-1 border-b border-line">
-        {processes.map((p) => (
-          <button
-            key={p.key}
-            onClick={() => setTab(p.key)}
-            className={`-mb-px rounded-t-lg border px-4 py-2 text-sm ${current?.key === p.key ? 'border-line border-b-bg bg-bg font-semibold text-primary-strong' : 'border-transparent text-muted hover:text-ink'}`}
-          >
-            {p.name}
-            {editing && tabErrors(p.key) > 0 && (
-              <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">
-                {tabErrors(p.key)}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      {current && (
-        <ProcessForm
-          process={current}
-          values={values[current.key] ?? { fields: {}, groups: {} }}
-          disabled={!editing}
-          issues={editing ? issues : []}
-          onChange={(pv) =>
-            setDraft((d) => {
-              // An auto-summed value the user didn't touch stays empty in the draft, so it keeps following the rows.
-              const prev = d![current.key] ?? { fields: {}, groups: {} };
-              const fields = { ...pv.fields };
-              for (const it of current.items) {
-                if (it.kind !== 'field' || !it.field.options.autoSum) continue;
-                const k = it.field.key;
-                const wasEmpty =
-                  prev.fields[k] == null || (prev.fields[k] as { amount?: unknown }).amount == null;
-                if (
-                  wasEmpty &&
-                  JSON.stringify(fields[k]) === JSON.stringify(computed?.[current.key]?.fields[k])
-                )
-                  fields[k] = null;
+      <div className="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-6">
+        <div className="min-w-0 space-y-4">
+          <div className="flex gap-1 border-b border-line">
+            {processes.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => setTab(p.key)}
+                className={`-mb-px rounded-t-lg border px-4 py-2 text-sm ${current?.key === p.key ? 'border-line border-b-bg bg-bg font-semibold text-primary-strong' : 'border-transparent text-muted hover:text-ink'}`}
+              >
+                {p.name}
+                {editing && tabErrors(p.key) > 0 && (
+                  <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">
+                    {tabErrors(p.key)}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {current && (
+            <ProcessForm
+              process={current}
+              values={values[current.key] ?? { fields: {}, groups: {} }}
+              disabled={!editing}
+              issues={editing ? issues : []}
+              onChange={(pv) =>
+                setDraft((d) => {
+                  // An auto-summed value the user didn't touch stays empty in the draft, so it keeps following the rows.
+                  const prev = d![current.key] ?? { fields: {}, groups: {} };
+                  const fields = { ...pv.fields };
+                  for (const it of current.items) {
+                    if (it.kind !== 'field' || !it.field.options.autoSum) continue;
+                    const k = it.field.key;
+                    const wasEmpty =
+                      prev.fields[k] == null ||
+                      (prev.fields[k] as { amount?: unknown }).amount == null;
+                    if (
+                      wasEmpty &&
+                      JSON.stringify(fields[k]) ===
+                        JSON.stringify(computed?.[current.key]?.fields[k])
+                    )
+                      fields[k] = null;
+                  }
+                  return { ...d!, [current.key]: { ...pv, fields } };
+                })
               }
-              return { ...d!, [current.key]: { ...pv, fields } };
-            })
-          }
-        />
-      )}
+            />
+          )}
+        </div>
+        <RecordCollab recordId={id} service={r.service} />
+      </div>
     </div>
   );
 }

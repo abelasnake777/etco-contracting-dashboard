@@ -158,7 +158,7 @@ export async function listRecords(
 
 const numOrNull = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
-function readCell(
+export function readCell(
   f: FieldDef,
   p: PhysicalField,
   row: Record<string, unknown>,

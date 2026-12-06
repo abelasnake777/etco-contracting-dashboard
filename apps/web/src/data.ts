@@ -4,6 +4,7 @@ import type {
   ArchiveRequestRow,
   CurrencyRow,
   LockInfo,
+  PresenceRow,
   ProviderRow,
   ServiceSummary,
 } from '@etco/shared';
@@ -130,3 +131,51 @@ export function useEditLock(resource: string) {
 
 export const errMsg = (e: unknown) =>
   e instanceof ApiFailure ? e.message : e instanceof Error ? e.message : 'Something went wrong.';
+
+/**
+ * Presence (SPEC §7.1): every 5 s tell the server where this PC is, and get back who's online.
+ * Sent as a background call so it never counts as activity for the 30-minute logout.
+ */
+export function usePresence(location: string) {
+  const qc = useQueryClient();
+  const locRef = useRef(location);
+  locRef.current = location;
+  useEffect(() => {
+    let stop = false;
+    const beat = async () => {
+      try {
+        const r = await api<{ online: PresenceRow[] }>('/api/presence', {
+          method: 'POST',
+          background: true,
+          body: { location: locRef.current },
+        });
+        if (!stop) qc.setQueryData(['presence'], r.online);
+      } catch {
+        /* next beat retries */
+      }
+    };
+    const t = setInterval(beat, 5000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [qc]);
+  // Send the new location right away when the page changes.
+  useEffect(() => {
+    void api<{ online: PresenceRow[] }>('/api/presence', {
+      method: 'POST',
+      background: true,
+      body: { location },
+    })
+      .then((r) => qc.setQueryData(['presence'], r.online))
+      .catch(() => {});
+  }, [location, qc]);
+}
+export function useOnline() {
+  return useQuery<PresenceRow[]>({
+    queryKey: ['presence'],
+    queryFn: () =>
+      api<{ online: PresenceRow[] }>('/api/presence', { background: true }).then((r) => r.online),
+    staleTime: 4000,
+  });
+}

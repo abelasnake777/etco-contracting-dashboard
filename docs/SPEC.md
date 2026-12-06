@@ -210,6 +210,12 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 
 ---
 
+### 7.5 As built (Phase 4, A-26, A-29)
+- Top bar: "● N online" opens a list of name, where they are (e.g. "TRN-0001 · Inland transport 2025"), what they are editing, and since when.
+- Record page: "Viewing: …" line; locked records show "🔒 Locked by Name since HH:MM".
+- Record page side panel: flags (raise on the record or one field; resolve with an optional note; resolved ones can be shown) and threaded notes (optionally about one field).
+- Activity page: every action, newest first, filter by member, kind and date range; "details" shows before → after for saves; "Load older" pages back.
+
 ## 8. Dates and calendars (Decision 14)
 
 - Dates are stored as Gregorian `date` / `timestamptz`.
@@ -254,6 +260,12 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 - **Excel export (.xlsx)**: **data only, no charts, one sheet per service**, filters applied, plus a sheet listing the filters used.
 
 ---
+
+### 10.4 As built (Phase 5, A-24, A-25, A-27, A-28)
+- Dashboard: period chooser (all dates, a named period, or a custom range that can be saved as a named period), 8 headline tiles, value per service (donut, per currency), EOIs/RFQs per month (line), measures by type, records per service, who's online, open flags, recent notes, recent activity, incomplete records.
+- Reports page: saved report designs (new from the Quarterly Highlights layout, duplicate, archive).
+- Report designer: all filters, sections (headline figures, chart with a choice of dataset and chart type, highlights per service, narrative text, detailed data table, activity per member) that can be added, removed and reordered, rich-text narrative, live preview.
+- View-only mode (`/reports/:id/view`): the report alone, full screen, with Print.
 
 ## 11. Backups (Decision 38)
 - **Manual**: an *Export backup* button gives a **JSON** file (complete and restorable, including form definitions, data, providers, notes and audit) and an **Excel** copy (readable).

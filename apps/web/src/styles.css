@@ -16,6 +16,15 @@
   --ok: #15803d;
   --warn: #b45309;
   --danger: #b91c1c;
+  /* Chart series (validated: dataviz validate_palette, light surface #fff) */
+  --series-1: #7c3aed;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #257de0;
+  --series-8: #ec4647;
 }
 [data-theme='dark'] {
   --bg: #130e1f;
@@ -31,6 +40,15 @@
   --ok: #4ade80;
   --warn: #fbbf24;
   --danger: #f87171;
+  /* validated on dark surface #1e1631 */
+  --series-1: #9b7bf0;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #338ced;
+  --series-8: #eb6263;
 }
 
 @theme inline {
@@ -59,4 +77,33 @@ body {
   color: var(--text);
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
   min-width: 1366px;
+}
+
+/* Report narrative (rich text) */
+.narrative ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.narrative ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.narrative li {
+  margin: 0.15rem 0;
+}
+.narrative p,
+.narrative div {
+  margin: 0.25rem 0;
+}
+.narrative h3 {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+}
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
 }

@@ -11,6 +11,8 @@ import { RecordPage } from './pages/RecordPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { FormBuilderPage } from './pages/FormBuilderPage';
 import { ProvidersPage } from './pages/ProvidersPage';
+import { ActivityPage } from './pages/ActivityPage';
+import { ReportEditorPage, ReportViewPage, ReportsPage } from './pages/ReportsPage';
 
 function RequireLogin({ children }: { children: React.ReactNode }) {
   const { me, loading } = useAuth();
@@ -40,7 +42,18 @@ export function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/services/:id" element={<FormBuilderPage />} />
               <Route path="/providers" element={<ProvidersPage />} />
+              <Route path="/activity" element={<ActivityPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/reports/:id" element={<ReportEditorPage />} />
             </Route>
+            <Route
+              path="/reports/:id/view"
+              element={
+                <RequireLogin>
+                  <ReportViewPage />
+                </RequireLogin>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>

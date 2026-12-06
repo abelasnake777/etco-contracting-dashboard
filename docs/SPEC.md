@@ -163,7 +163,8 @@ If any step fails, **nothing changes** (Postgres DDL is transactional). Every sc
 - A field **with data** needs **unanimous approval**. Archiving creates an *Archive request* that **every active member** must approve in the app. One rejection cancels it. While a request is pending, the field is marked "pending archive".
 - Renaming changes only the label. The column stays the same.
 - A field's **type cannot change** once it holds data. The user creates a new field instead, and the builder explains why.
-- Adding a *Required* or *Unique* rule to a field that already has data first checks the existing data. If records violate the rule, it lists them and refuses the change.
+- Adding a *Unique*, *min/max* or *whole number* rule to a field that already has data first checks the existing data. If records violate the rule, it lists them and refuses the change. Adding *Required* is always allowed: older records missing it become "Incomplete" (A-22).
+- A dropdown option in use can only be hidden, not removed (A-19). A process or group can be archived only when none of its fields holds data (A-21).
 
 ---
 
@@ -174,6 +175,8 @@ If any step fails, **nothing changes** (Postgres DDL is transactional). Every sc
 - Data is validated as the user types, against the field rules. **Warnings** (e.g. respondents > invited) don't block saving. **Errors** (required, unique, type) do.
 - **Drafts**: a record can be saved with missing *required* fields. It is then flagged "Incomplete" and listed on the dashboard. Unique and type rules always apply, even to drafts.
 - Every save is **atomic**: the whole record with all its groups is written in one transaction, or nothing is.
+- Editing needs the record's **edit lock** (Edit → Save/Cancel). Saving also checks the record wasn't changed meanwhile (version number).
+- **Contract Value** auto-fills from the award rows until someone types a value (A-17). Blacklist / Removal-from-Shortlist measures flag the provider (A-18). Values of fields hidden by "show only if" are kept (A-20).
 
 ---
 
@@ -218,7 +221,7 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 
 - Every money field = **amount + currency**. The currency list is editable and defaults to **USD, ETB** plus others users add.
 - Reports **never add up different currencies**. Totals are shown per currency.
-- Optional: an exchange rate to USD can be entered per money value, giving a "USD equivalent" column and total. ⚠️ *This is my proposal and still needs confirmation (DECISIONS A-3).*
+- Optional: an exchange rate to USD can be entered per money value, giving a "USD equivalent" column and total. (Confirmed, A-3.)
 
 ---
 

@@ -43,6 +43,12 @@ export function workspaceRoutes(
     await releaseLock(db, resource, who(req));
     return { ok: true };
   });
+  // Sent by the browser when a tab closes (navigator.sendBeacon, text/plain body).
+  app.post('/api/locks/release-beacon', auth, async (req) => {
+    const resource = resourceSchema.safeParse(String(req.body ?? '').trim());
+    if (resource.success) await releaseLock(db, resource.data, who(req));
+    return { ok: true };
+  });
   app.post('/api/locks/heartbeat', auth, async (req) => ({
     held: await heartbeatLocks(db, req.auth!.sessionId),
   }));

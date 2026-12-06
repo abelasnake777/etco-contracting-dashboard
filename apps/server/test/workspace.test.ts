@@ -113,6 +113,27 @@ describe('form builder', () => {
     expect(r.statusCode).toBe(200);
     const users = await db.selectFrom('core.users').select('id').execute();
     expect(users.length).toBe(2);
+    // a new dropdown: options typed in the builder arrive without values
+    r = await call('alem', 'POST', `/api/processes/${eoi.id}/fields`, {
+      label: 'Region',
+      type: 'select',
+      options: {
+        choices: [
+          { value: '', label: 'Addis Ababa' },
+          { value: '', label: 'Dire Dawa' },
+        ],
+      },
+    });
+    expect(r.statusCode).toBe(200);
+    const region = await db
+      .selectFrom('core.fields')
+      .select('options')
+      .where('id', '=', r.json().id)
+      .executeTakeFirstOrThrow();
+    expect(region.options.choices.map((c: { value: string }) => c.value)).toEqual([
+      'addis_ababa',
+      'dire_dawa',
+    ]);
     // calc formula must reference number fields
     r = await call('alem', 'POST', `/api/processes/${eoi.id}/fields`, {
       label: 'Bad',
@@ -216,6 +237,7 @@ describe('records', () => {
     expect(r.json().version).toBe(2);
     const d = (await call('alem', 'GET', `/api/records/${recId}`)).json().record as RecordDetail;
     expect(d.values.rfq!.fields.qualified).toBe(6);
+    expect(d.values.eoi!.fields.eoi_dates).toEqual({ start: '2025-09-01', end: '2025-09-20' });
     expect(d.values.rfq!.fields.contract_value).toMatchObject({ amount: 1500, currency: 'USD' });
     expect(d.values.eoi!.fields.shortlisted).toEqual([providerA, providerB]);
     expect(d.values.rfq!.groups.award).toHaveLength(2);

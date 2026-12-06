@@ -2,7 +2,7 @@
 
 > Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
 
-**Status:** ✅ Phase 1 complete 2026-12-06 (accounts, sessions, audit) · ▶ Phase 2 next (form builder) · **Version target:** v1.0
+**Status:** ✅ Phases 2 + 3 complete 2026-12-06 (form builder, records, providers) · ▶ Phase 4 next (collaboration) · **Version target:** v1.0
 
 ## Prerequisites (user)
 - [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
@@ -29,26 +29,26 @@
 - [x] One account = one PC (Decision #53): a new login takes over, the old PC is told why, DB unique index (migration 0002, live on Supabase)
 
 ## Phase 2 — Form-builder engine (~10 h)
-- [ ] Field-type registry (shared) + Zod generator + validation rules
-- [ ] DDL engine: definition diff → transactional ALTER/CREATE, unique/check constraints, child and link tables
-- [ ] System-wide reference registry
-- [ ] Conditional visibility, Exist/Not groups, repeating groups, calculated fields
-- [ ] Archive / restore; unanimous archive requests with votes
-- [ ] Form-builder UI with live preview; form-edit lock
-- [ ] Seed the 6 built-in services (SPEC §4)
+- [x] Field-type registry (shared) + Zod generator + validation rules
+- [x] DDL engine: definition diff → transactional ALTER/CREATE, unique/check constraints, child and link tables
+- [x] System-wide reference registry
+- [x] Conditional visibility, Exist/Not groups, repeating groups, calculated fields
+- [x] Archive / restore; unanimous archive requests with votes
+- [x] Form-builder UI with live preview; form-edit lock
+- [x] Seed the 6 built-in services (SPEC §4)
 
 ## Phase 3 — Records and providers (~7 h)
-- [ ] Provider Register (CRUD, blacklist/removed flags, inline add)
-- [ ] Create New / Select Saved; record page with process tabs; drafts
-- [ ] Atomic save; warnings vs errors
-- [ ] Ethiopian ⇄ Gregorian calendar (display and entry)
-- [ ] Currency list + money input
+- [x] Provider Register (CRUD, blacklist/removed flags, inline add)
+- [x] Create New / Select Saved; record page with process tabs; drafts
+- [x] Atomic save; warnings vs errors
+- [x] Ethiopian ⇄ Gregorian calendar (display and entry)
+- [x] Currency list + money input
 
 ## Phase 4 — Collaboration (~4 h)
 - [ ] Presence heartbeat + Who's online
-- [ ] Exclusive record locks (60 s expiry), lock banner
+- [x] Exclusive record locks (60 s expiry), lock banner _(done early in Phase 3: records and forms)_
 - [ ] Notes (record/field, threaded), flags + resolve
-- [ ] Record History tab + global Activity page
+- [ ] Record History tab + global Activity page _(record History panel done in Phase 3; global Activity page still to do)_
 
 ## Phase 5 — Reports and dashboard (~8 h)
 - [ ] Filter engine (all 9 filters, any combination) + named periods

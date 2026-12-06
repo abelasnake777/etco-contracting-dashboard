@@ -3,12 +3,13 @@ import { useAuth } from '../auth';
 import { useTheme } from '../useTheme';
 import { api } from '../api';
 import { Alert } from './ui';
+import { ArchiveRequestsBanner } from './ArchiveRequestsBanner';
 
 const NAV: { to: string; label: string; ready: boolean }[] = [
   { to: '/', label: 'Dashboard', ready: true },
-  { to: '/records', label: 'Records', ready: false },
-  { to: '/services', label: 'Services & Forms', ready: false },
-  { to: '/providers', label: 'Providers', ready: false },
+  { to: '/records', label: 'Records', ready: true },
+  { to: '/services', label: 'Services & Forms', ready: true },
+  { to: '/providers', label: 'Providers', ready: true },
   { to: '/reports', label: 'Reports', ready: false },
   { to: '/activity', label: 'Activity', ready: false },
 ];
@@ -37,7 +38,7 @@ export function Shell() {
                 <NavLink
                   key={n.to}
                   to={n.to}
-                  end
+                  end={n.to === '/'}
                   className={({ isActive }) =>
                     `rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-primary text-primary-contrast' : 'hover:bg-surface-2'}`
                   }
@@ -91,6 +92,7 @@ export function Shell() {
           </Alert>
         </div>
       )}
+      <ArchiveRequestsBanner />
       <main className="flex-1 overflow-auto p-6">
         <Outlet />
       </main>

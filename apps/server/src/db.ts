@@ -4,8 +4,12 @@ import pg from 'pg';
 import type { AppConfig } from './config.js';
 import { redact } from './config.js';
 
-// Return bigint/numeric as strings (no silent precision loss on money values).
+// bigint ids stay strings (no precision loss).
 pg.types.setTypeParser(pg.types.builtins.INT8, (v) => v);
+// Calendar dates stay plain 'YYYY-MM-DD' strings (no timezone shifting).
+pg.types.setTypeParser(pg.types.builtins.DATE, (v) => v);
+// numeric → JS number (amounts are numeric(18,2); counts are small).
+pg.types.setTypeParser(pg.types.builtins.NUMERIC, (v) => (v === null ? null : Number(v)));
 
 // Typed table interfaces are added per phase; Phase 0 only needs raw SQL.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

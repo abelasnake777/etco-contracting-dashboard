@@ -22,7 +22,18 @@ export function registerErrorHandler(app: FastifyInstance) {
     if (err instanceof ZodError) {
       const body: ApiError = {
         error: 'validation',
-        message: err.issues.map((i) => i.message).join('; '),
+        // Our own messages are full sentences; zod's short defaults ("Invalid", "Required")
+        // get the field path so the user can tell what is wrong.
+        message: [
+          ...new Set(
+            err.issues.map((i) =>
+              /^(Invalid|Required|Expected|Number must|String must)/.test(i.message) &&
+              i.path.length
+                ? `${i.path.join(' › ')}: ${i.message}`
+                : i.message,
+            ),
+          ),
+        ].join('; '),
         details: {
           issues: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
         },

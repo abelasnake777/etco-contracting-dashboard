@@ -62,11 +62,15 @@ const rulesSchema = z
   })
   .strict();
 const choiceSchema = z.object({
-  value: z
-    .string()
-    .regex(/^[a-z0-9_]{1,40}$/)
-    .optional(),
-  label: z.string().trim().min(1).max(80),
+  // '' = a new option; the server names it from its label.
+  value: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z
+      .string()
+      .regex(/^[a-z0-9_]{1,40}$/)
+      .optional(),
+  ),
+  label: z.string().trim().min(1, 'Every option needs a name.').max(80),
   archived: z.boolean().optional(),
 });
 const optionsSchema = z

@@ -97,4 +97,15 @@
 53. **2026-12-06 · One account = one PC** — An account can have **only one active session** at a time. Different people can be logged in at the same time. A-11, A-12, A-14 and A-15 are confirmed. Enforced in the login transaction and by a database unique index (one open session per user).
 - **A-16** · When an account logs in on a second PC, the **new login takes over**. The first PC is logged out (`logout.replaced`) and shown "You were logged out because your account was used to log in on another PC." The alternative, refusing the new login, would lock a person out for up to 30 minutes if their PC crashed while logged in. **Awaiting confirmation.**
 
-_(append here: #54, …)_
+54. **2026-12-06 · Phases 2 + 3 go-ahead** — The user asked to continue with the next two phases (form builder; records and providers).
+
+### Assumptions made in Phases 2–3 (tell me if any should change)
+- **A-17** · **Contract Value auto-fills** from the Contract Award rows (sum of Awarded Value) while it is empty and all rows use one currency. Typing a value overrides it.
+- **A-18** · Saving a Contractual Measure of type **Blacklist** or **Removal from Shortlist** automatically ticks that flag on the provider in the Provider Register. It never clears a flag; only a person can untick it on the Providers page.
+- **A-19** · A dropdown option that records already use **can't be removed**, only hidden (hidden options disappear from new entry but old values still show).
+- **A-20** · When a field is hidden by "show only if" (e.g. Contract Extension set back to "Not"), **what was typed is kept**, not erased, so switching back brings it back.
+- **A-21** · A whole process or repeating group can be archived only when none of its fields holds data. Otherwise, archive those fields first (unanimous vote).
+- **A-22** · Adding **Required** to a field that already has data is allowed. Older records missing it simply become "Incomplete" when next saved, because drafts may lack required fields (Decision 23). Unique / min / max / whole-number rules are still checked against existing data first.
+- **A-23** · The builder's "Show only if" can depend on an Exist/Not, Dropdown or Multi-select field at the top of the same process.
+
+_(append here: #55, …)_

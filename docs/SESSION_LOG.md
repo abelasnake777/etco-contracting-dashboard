@@ -81,3 +81,9 @@
 - **Files:** apps/server/src/{forms/*,records/service.ts,services/providers.ts,routes/workspace.ts,locks.ts,db.ts,errors.ts,app.ts,index.ts,migrate.ts,migrations/0003_form_builder.ts}, apps/server/test/{workspace,db}.test.ts, packages/shared/src/{forms,logic,ethiopian,logic.test}.ts, apps/web/src/{data.ts,App.tsx,components/{fields,Shell,ArchiveRequestsBanner}.tsx,pages/{Records,Record,Services,FormBuilder,Providers}Page.tsx}, docs/*
 - **Open items:** confirm A-16 and the new assumptions A-17…A-23; user creates the 4 real accounts; next is Phase 4 (presence, notes/flags, Activity page).
 - **Live (Supabase):** rebuilt the Docker app; migration 0003 applied and the six built-in services seeded on the shared database (one-time, took about 5 minutes over the network; the other PCs will skip it). App healthy at http://localhost:8737.
+
+## 2026-12-06 — [Claude] A-16 and A-17…A-23 confirmed
+- **Asked:** "A-16 yes but if the account are the same but d/t account can login at the same time. I approve A-17 to A-23 completely 100%".
+- **Did:** Recorded Decision #55 (A-16 confirmed: same account → new login takes over; different accounts at the same time). A-17…A-23 confirmed. No code change needed: this behaviour was built and tested with #53 (takeover test, two-people-at-once test, 4 simultaneous logins → 1 session).
+- **Files:** docs/DECISIONS.md, docs/SESSION_LOG.md
+- **Open items:** user creates the 4 real accounts at /installer; next is Phase 4 (presence, notes/flags, Activity page).

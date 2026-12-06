@@ -95,7 +95,7 @@
 - **A-15** · The username box on the login page ignores capitals and non-letters as you type, so "Abel" logs in as `abel`.
 
 53. **2026-12-06 · One account = one PC** — An account can have **only one active session** at a time. Different people can be logged in at the same time. A-11, A-12, A-14 and A-15 are confirmed. Enforced in the login transaction and by a database unique index (one open session per user).
-- **A-16** · When an account logs in on a second PC, the **new login takes over**. The first PC is logged out (`logout.replaced`) and shown "You were logged out because your account was used to log in on another PC." The alternative, refusing the new login, would lock a person out for up to 30 minutes if their PC crashed while logged in. **Awaiting confirmation.**
+- **A-16** · When an account logs in on a second PC, the **new login takes over**. The first PC is logged out (`logout.replaced`) and shown "You were logged out because your account was used to log in on another PC." The alternative, refusing the new login, would lock a person out for up to 30 minutes if their PC crashed while logged in. **Confirmed by #55.**
 
 54. **2026-12-06 · Phases 2 + 3 go-ahead** — The user asked to continue with the next two phases (form builder; records and providers).
 
@@ -108,4 +108,6 @@
 - **A-22** · Adding **Required** to a field that already has data is allowed. Older records missing it simply become "Incomplete" when next saved, because drafts may lack required fields (Decision 23). Unique / min / max / whole-number rules are still checked against existing data first.
 - **A-23** · The builder's "Show only if" can depend on an Exist/Not, Dropdown or Multi-select field at the top of the same process.
 
-_(append here: #55, …)_
+55. **2026-12-06 · A-16 and A-17 … A-23 confirmed** — **A-16 confirmed:** when the *same* account logs in on another PC, the new login takes over and the old PC is told why. *Different* accounts can be logged in at the same time (as #53). The user approved **A-17 … A-23 in full**.
+
+_(append here: #56, …)_

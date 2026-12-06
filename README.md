@@ -23,6 +23,20 @@ Internal contracting dashboard for the WFP Ethiopia Logistics Contracting Sectio
    or open the folder in Docker Desktop and press **▶ Run**. The first start builds the app, which takes a few minutes.
 5. Open **http://localhost:8737**.
 
+## Accounts (installer only)
+
+Only the installer creates accounts (Decision 20). Two ways:
+
+- **Installer page:** open **http://localhost:8737/installer** and enter the `INSTALLER_KEY` from this PC's `.env`. From there you can create accounts, edit names, reset PINs, unlock locked accounts and delete accounts.
+- **Command line:** `docker compose exec app node apps/server/dist/cli/user-create.js` (or `npm run user:create` during development).
+
+Only set `INSTALLER_KEY` on the installer's PC. On the other PCs, leave it empty and the installer page stays switched off.
+
+Members log in with their username and 4-digit PIN.
+- 5 wrong PINs lock the account for 5 minutes.
+- 30 minutes without activity logs the member out.
+- Members can change their own name and PIN, and can permanently delete their own account. Their history is kept.
+
 Stop it with `docker compose down`. Your data is in the shared database, so stopping a PC loses nothing.
 
 **Update to a new release:**

@@ -51,3 +51,15 @@
 - **Did:** Checked from inside the running container: .env → aws-1-eu-west-1.pooler.supabase.com; Postgres 17.12; PC→pooler connection is TLS 1.3 (AES-256-GCM); core schema migrated on Supabase (migration 0001 at 02:57 UTC; USD/ETB seeded); core/data schemas are not exposed by Supabase's REST API (only public, graphql_public). App container healthy on 127.0.0.1:8737. GitHub: SSH authenticates as abelasnake777; local main = origin/main, clean. Restricted .env and .env.backup to mode 600. Marked the live-Supabase item done in PROGRESS and added a hardening item (pin the Supabase CA cert).
 - **Files:** docs/PROGRESS.md, docs/SESSION_LOG.md
 - **Open items:** CI status on GitHub can't be read from here (private repo, no gh CLI); user to check the Actions tab. Next: Phase 1.
+
+## 2026-12-06 — [Claude] Phase 1 built, verified, pushed
+- **Asked:** Finish Phase 1.
+- **Did:**
+  - **Server:** login/logout/me/activity routes; bcrypt PINs; 5-try / 5-minute lockout in a row-locked transaction; 30-minute inactivity, enforced on request and by a per-minute sweeper (SKIP LOCKED, so PCs never double-close); account self-service (name/PIN with current PIN; irreversible delete with typed username + PIN; history kept; username never reused); installer API behind INSTALLER_KEY (create, edit, reset PIN, unlock, delete; rate-limited key checks); `user:create` CLI; append-only audit with field-level diffs and secret scrubbing; 503 while the DB wakes; missing assets 404 instead of a blank page.
+  - **Web:** react-router; login page; app shell with nav and per-user theme; account page (profile, PIN, delete, my activity); installer page; 2-minute inactivity warning.
+  - **Tests:** 31 automated (16 new auth integration tests incl. concurrency).
+  - **Browser test:** installer key wrong → right; create user; wrong PIN countdown; login; dark theme; rename with wrong → right PIN; delete account; installer list shows deleted.
+  - **Bugs found and fixed:** false "session ended" notice on a fresh visit; PIN input width; login panel contrast in dark mode; blank page when assets went missing.
+  - Generated INSTALLER_KEY into the user's .env (not displayed). Rebuilt the Docker app on Supabase: healthy, installer enabled, auth endpoints answer correctly.
+- **Files:** apps/server/src/{app,audit,errors,index}.ts, apps/server/src/auth/*, apps/server/src/routes/{auth,account,installer}.ts, apps/server/src/services/users.ts, apps/server/src/cli/{prompt,user-create,setup-env}.ts, apps/server/test/*, apps/web/src/**, packages/shared/src/index.ts, README.md, docs/*
+- **Open items:** user creates the 4 real accounts on the installer page; confirm assumptions A-11…A-15; next is Phase 2 (form builder). No accounts were created on Supabase by Claude (all UI tests used a throwaway local DB).

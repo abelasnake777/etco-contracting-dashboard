@@ -85,4 +85,13 @@
 50. **2026-12-06 · Local port** — The default local address is **http://localhost:8737**, not 8080, because 8080 was already used on the dev PC and is commonly taken. It can be changed per PC with `APP_PORT` in `.env`.
 51. **2026-12-06 · Supabase GitHub integration** — **Do not** enable Supabase's GitHub "Deploy to production" integration. The app applies its own migrations at start-up and the form builder changes the schema at runtime, so Supabase applying `supabase/` migrations would conflict.
 
-_(append here: #52, …)_
+52. **2026-12-06 · Phase 1 go-ahead** — The user asked to finish Phase 1.
+
+### Assumptions made in Phase 1 (tell me if any should change)
+- **A-11** · On the installer page, the installer can also **reset a member's PIN, edit names and unlock** a locked account, besides creating and deleting accounts.
+- **A-12** · **Activity** means real interaction (mouse, keyboard, actions). Background polling (health, presence) does **not** keep a session alive. At 28 minutes idle the app warns, and at 30 it logs out.
+- **A-13** · The same member may be logged in on **more than one PC at a time**. Each login is its own session in the audit log.
+- **A-14** · **Theme switches are audited** like every other member action (Decision 26).
+- **A-15** · The username box on the login page ignores capitals and non-letters as you type, so "Abel" logs in as `abel`.
+
+_(append here: #53, …)_

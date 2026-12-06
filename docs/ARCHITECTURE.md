@@ -85,6 +85,12 @@ Two schemas:
 - The frontend sends a heartbeat to the local backend every 5 s. The backend upserts `presence` and renews any lock.
 - The frontend polls `/api/live` every 5 s and gets online users, locks on the current page, and new activity since the last poll. This is cheap with 4 users. We chose polling over Supabase Realtime so that **no database keys are ever needed in the browser** and so it works the same on any Postgres.
 
+## 5b. Sessions and inactivity (Phase 1)
+- Cookie `etco_sid` (httpOnly, SameSite=Strict) = `core.sessions.id` (random UUID).
+- Each authenticated request **without** the `x-etco-background: 1` header updates `last_seen_at`. The web app also sends `POST /api/auth/activity` at most once a minute while the user is interacting.
+- If a request arrives after `last_seen_at` is more than 30 minutes old, the session is closed (`logout.inactivity`) and 401 is returned. Every PC also runs a sweeper each minute (`FOR UPDATE SKIP LOCKED`, so the PCs never double-close a session). Closing a session releases its record locks and presence.
+- Login runs in one transaction with the user row locked, so the 5-attempt counter is exact under concurrency. Failures are committed, not rolled back, so the counter and audit rows persist.
+
 ## 6. Security
 - `.env` is git-ignored. `.env.example` is committed.
 - Per-PC database roles: `etco_pc_<n>`, each a member of group role `etco_app`, which owns schemas `core` and `data`. Revoking a PC means dropping its role. The audit log is append-only for `etco_app`. Only the installer's `etco_owner` role can run maintenance.

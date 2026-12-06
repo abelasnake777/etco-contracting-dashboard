@@ -22,7 +22,8 @@
     "migrate": "npm run migrate -w @etco/server",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "setup:db": "npm run build -w @etco/shared && npm run setup:db -w @etco/server"
+    "setup:db": "npm run build -w @etco/shared && npm run setup:db -w @etco/server",
+    "user:create": "npm run build -w @etco/shared && npm run user:create:dev -w @etco/server"
   },
   "devDependencies": {
     "prettier": "^3.10.2"

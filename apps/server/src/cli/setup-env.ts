@@ -8,7 +8,7 @@
  */
 import { existsSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline';
+import { createPrompter } from './prompt.js';
 import { PASSWORD_PLACEHOLDER, buildDatabaseUrl, loadConfig, redact } from '../config.js';
 import { createDb, createPool, ping } from '../db.js';
 import { sql } from 'kysely';
@@ -16,38 +16,8 @@ import { sql } from 'kysely';
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const ENV_PATH = path.join(ROOT, '.env');
 
-/** Reads lines from stdin; works both interactively and when piped (for tests). */
-const lines: string[] = [];
-let waiting: ((l: string) => void) | null = null;
-let muted = false;
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-  terminal: process.stdin.isTTY,
-});
-rl.on('line', (l) => (waiting ? (waiting(l), (waiting = null)) : lines.push(l)));
-// Hide what is typed while `muted` (password entry).
-const origWrite = (rl as unknown as { _writeToOutput: (s: string) => void })._writeToOutput?.bind(
-  rl,
-);
-(rl as unknown as { _writeToOutput: (s: string) => void })._writeToOutput = (s: string) => {
-  if (!muted || s.includes('\n')) origWrite?.(muted ? '\n' : s);
-};
-
-function ask(question: string, hidden = false): Promise<string> {
-  process.stdout.write(question);
-  muted = hidden && Boolean(process.stdin.isTTY);
-  return new Promise((resolve) => {
-    const done = (l: string) => {
-      muted = false;
-      if (!process.stdin.isTTY) process.stdout.write('\n');
-      resolve(l.trim());
-    };
-    const next = lines.shift();
-    if (next !== undefined) done(next);
-    else waiting = done;
-  });
-}
+const prompter = createPrompter();
+const ask = prompter.ask;
 
 function upsertEnv(content: string, key: string, value: string): string {
   const line = `${key}=${value}`;
@@ -118,4 +88,4 @@ main()
     console.error(`\n❌ ${redact((e as Error).message)}\n.env was NOT changed.`);
     process.exitCode = 1;
   })
-  .finally(() => rl.close());
+  .finally(() => prompter.close());

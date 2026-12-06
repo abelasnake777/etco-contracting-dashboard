@@ -4,6 +4,7 @@ import { createDb, createPool, ping, withRetry } from './db.js';
 import { migrateToLatest } from './migrate.js';
 import { DbStatus } from './state.js';
 import { buildApp } from './app.js';
+import { sweepInactiveSessions } from './auth/sessions.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -16,7 +17,13 @@ async function main() {
   const status = new DbStatus();
 
   // Start the HTTP server first so the UI can show "waking up the database…" immediately.
-  const app = await buildApp({ db, status, version: pkg.version, webDist: cfg.WEB_DIST });
+  const app = await buildApp({
+    db,
+    status,
+    version: pkg.version,
+    webDist: cfg.WEB_DIST,
+    installerKey: cfg.INSTALLER_KEY,
+  });
   await app.listen({ host: cfg.HOST, port: cfg.APP_PORT });
 
   // Connect (with backoff) and migrate in the background.
@@ -44,6 +51,18 @@ async function main() {
     );
     status.set('ready');
     app.log.info('[db] connected and up to date');
+
+    // Every minute: log out sessions idle for 30+ minutes (records logout time + releases locks).
+    const sweep = async () => {
+      try {
+        const n = await sweepInactiveSessions(db);
+        if (n) app.log.info(`[auth] closed ${n} inactive session(s)`);
+      } catch (e) {
+        app.log.warn(`[auth] sweep failed: ${redact((e as Error).message)}`);
+      }
+    };
+    await sweep();
+    setInterval(sweep, 60_000).unref();
   })();
 
   const shutdown = async (signal: string) => {

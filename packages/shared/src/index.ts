@@ -31,3 +31,59 @@ export function isValidUsername(value: string): boolean {
 export function isValidPin(value: string): boolean {
   return PIN_PATTERN.test(value);
 }
+
+// ───────────── Phase 1: accounts & sessions ─────────────
+
+/** SPEC §2 */
+export const AUTH_RULES = {
+  maxFailedAttempts: 5,
+  lockoutMinutes: 5,
+  inactivityMinutes: 30,
+} as const;
+
+/** Header the web app sends on background polling, so polling never counts as activity. */
+export const BACKGROUND_HEADER = 'x-etco-background';
+
+export interface PublicUser {
+  id: string;
+  username: string;
+  fullName: string;
+  theme: 'light' | 'dark';
+}
+
+export interface MeResponse {
+  user: PublicUser;
+  session: { id: string; loginAt: string; lastSeenAt: string };
+  inactivityMinutes: number;
+}
+
+export interface ApiError {
+  error: string;
+  message: string;
+  /** Extra data, e.g. { attemptsLeft } or { lockedSeconds }. */
+  details?: Record<string, unknown>;
+}
+
+export interface InstallerUserRow {
+  id: string;
+  username: string;
+  fullName: string;
+  status: 'active' | 'locked' | 'deleted';
+  lockedUntil: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  action: string;
+  entity: string | null;
+  entityId: string | null;
+  userId: string | null;
+  userName: string | null;
+  before: unknown;
+  after: unknown;
+  meta: unknown;
+}

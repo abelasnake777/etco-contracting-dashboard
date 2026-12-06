@@ -2,7 +2,7 @@
 
 > Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
 
-**Status:** ✅ Phase 0 complete and verified on Supabase 2026-12-06 · ▶ Phase 1 next · **Version target:** v1.0
+**Status:** ✅ Phase 1 complete 2026-12-06 (accounts, sessions, audit) · ▶ Phase 2 next (form builder) · **Version target:** v1.0
 
 ## Prerequisites (user)
 - [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
@@ -20,11 +20,12 @@
 - [x] "Waking up the database" status screen with purple/white light and dark themes
 
 ## Phase 1 — Accounts, sessions, audit (~4 h)
-- [ ] Installer accounts page (INSTALLER_KEY) + CLI `user:create`
-- [ ] Login (username + PIN), bcrypt, lockout 5 tries / 5 min, failed-login audit
-- [ ] Sessions with login/logout times, 30-min auto-logout
-- [ ] Self-service: edit name/PIN, irreversible self-delete (history kept)
-- [ ] Append-only audit log with before/after values
+- [x] Installer accounts page (INSTALLER_KEY): create, edit name, reset PIN, unlock, delete. Plus the CLI `user:create`
+- [x] Login (username + PIN), bcrypt, lockout 5 tries / 5 min (row-locked, concurrency-tested), failed-login audit
+- [x] Sessions with login/logout times, 30-min auto-logout (server-enforced + per-minute sweeper on every PC + client warning at 2 min)
+- [x] Self-service: edit name/PIN (current PIN required), irreversible self-delete (history kept, username never reused)
+- [x] Append-only audit log with field-level before/after values (secrets scrubbed). "My recent activity" on the account page
+- [x] App shell: login page, header navigation, dark/light theme saved per user
 
 ## Phase 2 — Form-builder engine (~10 h)
 - [ ] Field-type registry (shared) + Zod generator + validation rules

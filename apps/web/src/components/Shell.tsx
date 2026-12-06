@@ -1,0 +1,99 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../auth';
+import { useTheme } from '../useTheme';
+import { api } from '../api';
+import { Alert } from './ui';
+
+const NAV: { to: string; label: string; ready: boolean }[] = [
+  { to: '/', label: 'Dashboard', ready: true },
+  { to: '/records', label: 'Records', ready: false },
+  { to: '/services', label: 'Services & Forms', ready: false },
+  { to: '/providers', label: 'Providers', ready: false },
+  { to: '/reports', label: 'Reports', ready: false },
+  { to: '/activity', label: 'Activity', ready: false },
+];
+
+export function Shell() {
+  const { me, logout, minutesLeft } = useAuth();
+  const [theme, setTheme] = useTheme();
+
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    api('/api/account', { method: 'PATCH', body: { theme: next } }).catch(() => {});
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between border-b border-line bg-surface px-6 py-2.5">
+        <div className="flex items-center gap-8">
+          <NavLink to="/" className="flex items-center gap-3">
+            <img src="/wfp-logo.png" alt="WFP" className="h-9 w-9" />
+            <span className="font-semibold text-primary-strong">ETCO Contracting</span>
+          </NavLink>
+          <nav className="flex gap-1">
+            {NAV.map((n) =>
+              n.ready ? (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-primary text-primary-contrast' : 'hover:bg-surface-2'}`
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              ) : (
+                <span
+                  key={n.to}
+                  title="Coming in a later phase"
+                  className="cursor-not-allowed rounded-lg px-3 py-1.5 text-sm text-muted/60"
+                >
+                  {n.label}
+                </span>
+              ),
+            )}
+          </nav>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            className="rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"
+            title="Switch theme"
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
+          <NavLink
+            to="/account"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-2 py-1 text-sm ${isActive ? 'bg-surface-2' : 'hover:bg-surface-2'}`
+            }
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-contrast">
+              {me?.user.fullName.charAt(0).toUpperCase()}
+            </span>
+            <span>{me?.user.fullName}</span>
+          </NavLink>
+          <button
+            onClick={() => void logout()}
+            className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-ink"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      {minutesLeft !== null && (
+        <div className="px-6 pt-3">
+          <Alert tone="warn">
+            You'll be logged out in about {minutesLeft || 'less than 1'} minute(s) because of
+            inactivity. Move the mouse or press a key to stay logged in.
+          </Alert>
+        </div>
+      )}
+      <main className="flex-1 overflow-auto p-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

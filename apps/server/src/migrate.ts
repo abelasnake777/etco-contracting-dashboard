@@ -2,11 +2,13 @@ import { Migrator, type Kysely, type Migration, type MigrationProvider } from 'k
 import type { Database } from './db.js';
 import * as m0001 from './migrations/0001_core_schema.js';
 import * as m0002 from './migrations/0002_one_session_per_user.js';
+import * as m0003 from './migrations/0003_form_builder.js';
 
 /** Static list (not file-scanning) so it works the same under tsx and compiled dist. */
 const migrations: Record<string, Migration> = {
   '0001_core_schema': m0001,
   '0002_one_session_per_user': m0002,
+  '0003_form_builder': m0003,
 };
 
 const provider: MigrationProvider = { getMigrations: async () => migrations };

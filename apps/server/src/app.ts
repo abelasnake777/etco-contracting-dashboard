@@ -11,6 +11,7 @@ import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { accountRoutes } from './routes/account.js';
 import { installerRoutes } from './routes/installer.js';
+import { workspaceRoutes } from './routes/workspace.js';
 import { makeRequireAuth, registerAuth } from './auth/plugin.js';
 
 export interface AppDeps {
@@ -59,6 +60,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   authRoutes(app, { db: deps.db, requireAuth });
   accountRoutes(app, { db: deps.db, requireAuth });
   installerRoutes(app, { db: deps.db, installerKey: deps.installerKey });
+  workspaceRoutes(app, { db: deps.db, requireAuth });
 
   // Serve the built React app from the same origin (production / Docker).
   if (deps.webDist && existsSync(path.join(deps.webDist, 'index.html'))) {

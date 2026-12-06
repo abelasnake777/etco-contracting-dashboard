@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { loadConfig, redact } from './config.js';
 import { createDb, createPool, ping, withRetry } from './db.js';
 import { migrateToLatest } from './migrate.js';
+import { seedBuiltinServices } from './forms/seed.js';
 import { DbStatus } from './state.js';
 import { buildApp } from './app.js';
 import { sweepInactiveSessions } from './auth/sessions.js';
@@ -34,6 +35,7 @@ async function main() {
         const { applied, total } = await migrateToLatest(db);
         if (applied.length) app.log.info({ applied }, 'migrations applied');
         status.migrations = total;
+        if (await seedBuiltinServices(db)) app.log.info('[seed] built-in services created');
       },
       {
         onAttempt: (attempt, err, nextDelayMs) => {

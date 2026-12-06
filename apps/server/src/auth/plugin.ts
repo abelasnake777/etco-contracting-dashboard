@@ -3,7 +3,13 @@ import type { Kysely } from 'kysely';
 import { BACKGROUND_HEADER } from '@etco/shared';
 import type { Database } from '../db.js';
 import { HttpError } from '../errors.js';
-import { closeSessions, findSession, touchSession, type SessionUser } from './sessions.js';
+import {
+  closeSessions,
+  closedReason,
+  findSession,
+  touchSession,
+  type SessionUser,
+} from './sessions.js';
 
 export const SESSION_COOKIE = 'etco_sid';
 
@@ -28,6 +34,13 @@ export function makeRequireAuth(db: Kysely<Database>) {
     const s = sid ? await findSession(db, sid) : null;
     if (!s || s.user.deleted) {
       reply.clearCookie(SESSION_COOKIE, cookieOptions());
+      if (sid && (await closedReason(db, sid)) === 'replaced') {
+        throw new HttpError(
+          401,
+          'replaced',
+          'You were logged out because your account was used to log in on another PC. An account can only be logged in on one PC at a time.',
+        );
+      }
       throw new HttpError(401, 'unauthenticated', 'Please log in.');
     }
     if (s.idle) {

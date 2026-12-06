@@ -10,6 +10,7 @@ const ACTION_LABELS: Record<string, string> = {
   logout: 'Logged out',
   'logout.inactivity': 'Logged out (30 min inactivity)',
   'logout.account_deleted': 'Logged out (account deleted)',
+  'logout.replaced': 'Logged out (logged in on another PC)',
   'login.failed': 'Failed login attempt',
   'login.blocked': 'Login blocked (account locked)',
   'account.locked': 'Account locked (5 wrong PINs)',

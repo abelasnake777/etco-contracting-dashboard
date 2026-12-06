@@ -26,6 +26,7 @@
 - [x] Self-service: edit name/PIN (current PIN required), irreversible self-delete (history kept, username never reused)
 - [x] Append-only audit log with field-level before/after values (secrets scrubbed). "My recent activity" on the account page
 - [x] App shell: login page, header navigation, dark/light theme saved per user
+- [x] One account = one PC (Decision #53): a new login takes over, the old PC is told why, DB unique index (migration 0002, live on Supabase)
 
 ## Phase 2 — Form-builder engine (~10 h)
 - [ ] Field-type registry (shared) + Zod generator + validation rules

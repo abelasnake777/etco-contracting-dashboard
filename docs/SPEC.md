@@ -30,7 +30,7 @@ Non-goals for v1: mobile/tablet layouts, other languages, offline mode, natural-
 | Account deletion | A member can delete **only their own account**. They must re-enter their PIN and type their username to confirm. **This cannot be undone.** Their past records, edits, notes and audit entries **stay**, shown as `Full Name (deleted)`. A deleted username can never be reused, which keeps the history unambiguous. The installer can also delete accounts. |
 | Login lockout | 5 wrong PINs in a row lock the account for **5 minutes**. Every failed attempt is audited. |
 | Auto-logout | After **30 minutes of inactivity** the user is logged out and any record locks they hold are released. |
-| Sessions | httpOnly session cookie issued by the local backend. Sessions are stored in the database with login time, last activity and logout time. |
+| Sessions | httpOnly session cookie issued by the local backend. Sessions are stored in the database with login time, last activity and logout time. **One account = one PC**: an account has at most one active session. Logging in elsewhere ends the previous session, and that PC is told why (Decision #53, A-16). Different members can be logged in at the same time. |
 
 ---
 

@@ -4,7 +4,7 @@ import type { Database } from '../db.js';
 import { audit } from '../audit.js';
 
 type Db = Kysely<Database> | Transaction<Database>;
-export type LogoutReason = 'manual' | 'inactivity' | 'account_deleted' | 'expired';
+export type LogoutReason = 'manual' | 'inactivity' | 'account_deleted' | 'expired' | 'replaced';
 
 const INACTIVITY = sql.raw(`interval '${AUTH_RULES.inactivityMinutes} minutes'`);
 
@@ -104,6 +104,18 @@ export async function findSession(db: Db, sessionId: string): Promise<SessionUse
       deleted: !!r.deleted_at,
     },
   };
+}
+
+/** Why a (now closed) session ended, so the old PC can be told the reason. */
+export async function closedReason(db: Db, sessionId: string): Promise<LogoutReason | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return null;
+  const r = await db
+    .selectFrom('core.sessions')
+    .select('logout_reason')
+    .where('id', '=', sessionId)
+    .where('logout_at', 'is not', null)
+    .executeTakeFirst();
+  return (r?.logout_reason as LogoutReason | undefined) ?? null;
 }
 
 export async function touchSession(db: Db, sessionId: string) {

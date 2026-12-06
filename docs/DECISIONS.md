@@ -90,8 +90,11 @@
 ### Assumptions made in Phase 1 (tell me if any should change)
 - **A-11** · On the installer page, the installer can also **reset a member's PIN, edit names and unlock** a locked account, besides creating and deleting accounts.
 - **A-12** · **Activity** means real interaction (mouse, keyboard, actions). Background polling (health, presence) does **not** keep a session alive. At 28 minutes idle the app warns, and at 30 it logs out.
-- **A-13** · The same member may be logged in on **more than one PC at a time**. Each login is its own session in the audit log.
+- ~~**A-13** · The same member may be logged in on more than one PC at a time.~~ **SUPERSEDED by #53.**
 - **A-14** · **Theme switches are audited** like every other member action (Decision 26).
 - **A-15** · The username box on the login page ignores capitals and non-letters as you type, so "Abel" logs in as `abel`.
 
-_(append here: #53, …)_
+53. **2026-12-06 · One account = one PC** — An account can have **only one active session** at a time. Different people can be logged in at the same time. A-11, A-12, A-14 and A-15 are confirmed. Enforced in the login transaction and by a database unique index (one open session per user).
+- **A-16** · When an account logs in on a second PC, the **new login takes over**. The first PC is logged out (`logout.replaced`) and shown "You were logged out because your account was used to log in on another PC." The alternative, refusing the new login, would lock a person out for up to 30 minutes if their PC crashed while logged in. **Awaiting confirmation.**
+
+_(append here: #54, …)_

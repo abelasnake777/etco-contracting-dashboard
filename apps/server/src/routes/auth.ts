@@ -134,6 +134,8 @@ export function authRoutes(
         .set({ failed_attempts: 0, locked_until: null })
         .where('id', '=', u.id)
         .execute();
+      // One account = one PC (Decision #53): this login ends any session still open elsewhere.
+      const replaced = await closeSessions(trx, { userId: String(u.id) }, 'replaced');
       const s = await trx
         .insertInto('core.sessions')
         .values({ user_id: u.id })
@@ -148,6 +150,7 @@ export function authRoutes(
         meta: {
           loginAt: new Date(s.login_at).toISOString(),
           userAgent: req.headers['user-agent'] ?? null,
+          replacedSessions: replaced,
         },
       });
       return { ok: true, sessionId: s.id };

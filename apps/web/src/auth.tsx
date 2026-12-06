@@ -96,7 +96,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const on = (e: Event) => {
       const d = (e as CustomEvent<{ code: string; message: string }>).detail;
       if (!meRef.current) return;
-      clear(d.code === 'inactivity' ? d.message : 'Your session has ended. Please log in again.');
+      clear(
+        d.code === 'inactivity' || d.code === 'replaced'
+          ? d.message
+          : 'Your session has ended. Please log in again.',
+      );
     };
     window.addEventListener(UNAUTH_EVENT, on);
     return () => window.removeEventListener(UNAUTH_EVENT, on);

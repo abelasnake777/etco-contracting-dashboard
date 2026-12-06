@@ -23,7 +23,10 @@ describe('migrations (local Postgres)', () => {
   it('creates the core schema, and running concurrently is safe', async () => {
     // Simulate 4 PCs starting at once.
     const runs = await Promise.all([1, 2, 3, 4].map(() => migrateToLatest(db)));
-    expect(runs.flatMap((r) => r.applied)).toEqual(['0001_core_schema']);
+    expect(runs.flatMap((r) => r.applied)).toEqual([
+      '0001_core_schema',
+      '0002_one_session_per_user',
+    ]);
     const t = await sql<{
       n: number;
     }>`select count(*)::int as n from information_schema.tables where table_schema = 'core'`.execute(

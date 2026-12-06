@@ -89,6 +89,7 @@ Two schemas:
 - Cookie `etco_sid` (httpOnly, SameSite=Strict) = `core.sessions.id` (random UUID).
 - Each authenticated request **without** the `x-etco-background: 1` header updates `last_seen_at`. The web app also sends `POST /api/auth/activity` at most once a minute while the user is interacting.
 - If a request arrives after `last_seen_at` is more than 30 minutes old, the session is closed (`logout.inactivity`) and 401 is returned. Every PC also runs a sweeper each minute (`FOR UPDATE SKIP LOCKED`, so the PCs never double-close a session). Closing a session releases its record locks and presence.
+- One open session per user: the login transaction closes any open session (`replaced`), and the partial unique index `sessions_one_active_per_user` guarantees it (migration 0002). The old PC gets 401 `replaced` on its next request; background polling of `/api/auth/me` notices within 60 s.
 - Login runs in one transaction with the user row locked, so the 5-attempt counter is exact under concurrency. Failures are committed, not rolled back, so the counter and audit rows persist.
 
 ## 6. Security

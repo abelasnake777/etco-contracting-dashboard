@@ -169,6 +169,60 @@ describe('login, sessions and lockout', () => {
   });
 });
 
+describe('one account = one PC (Decision #53)', () => {
+  it('a new login logs out the previous PC, which is told why', async () => {
+    await createUser('caleb', '2468', 'Caleb One');
+    const pc1 = cookieFrom(await login('caleb', '2468'));
+    const pc2 = cookieFrom(await login('caleb', '2468'));
+    const old = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: pc1 } });
+    expect(old.statusCode).toBe(401);
+    expect(old.json().error).toBe('replaced');
+    expect(old.json().message).toMatch(/another PC/);
+    expect(
+      (await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: pc2 } }))
+        .statusCode,
+    ).toBe(200);
+    const actions = await auditActions();
+    expect(actions).toContain('logout.replaced');
+  });
+
+  it('different people can be logged in at the same time', async () => {
+    await createUser('dawit', '1357', 'Dawit Two');
+    const a = cookieFrom(await login('caleb', '2468'));
+    const b = cookieFrom(await login('dawit', '1357'));
+    expect(
+      (await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: a } })).statusCode,
+    ).toBe(200);
+    expect(
+      (await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: b } })).statusCode,
+    ).toBe(200);
+  });
+
+  it('simultaneous logins of the same account leave exactly one open session', async () => {
+    const results = await Promise.all([1, 2, 3, 4].map(() => login('caleb', '2468')));
+    expect(results.every((r) => r.statusCode === 200)).toBe(true);
+    const open = await db
+      .selectFrom('core.sessions as s')
+      .innerJoin('core.users as u', 'u.id', 's.user_id')
+      .select(sql<number>`count(*)::int`.as('n'))
+      .where('u.username', '=', 'caleb')
+      .where('s.logout_at', 'is', null)
+      .executeTakeFirstOrThrow();
+    expect(open.n).toBe(1);
+  });
+
+  it('the database itself refuses a second open session for one account', async () => {
+    const u = await db
+      .selectFrom('core.users')
+      .select('id')
+      .where('username', '=', 'caleb')
+      .executeTakeFirstOrThrow();
+    await expect(
+      db.insertInto('core.sessions').values({ user_id: u.id }).execute(),
+    ).rejects.toThrow(/duplicate key/);
+  });
+});
+
 describe('30-minute inactivity', () => {
   it('logs out a session idle for 30+ minutes on its next request', async () => {
     const c = cookieFrom(await login('abel', '1234'));
@@ -281,7 +335,6 @@ describe('self-service account', () => {
 
   it('deletes only after typing the username and PIN; irreversible; history and username kept', async () => {
     const c = cookieFrom(await login('beti', '5678'));
-    const c2 = cookieFrom(await login('beti', '5678')); // second PC
     expect(
       (
         await app.inject({
@@ -312,6 +365,7 @@ describe('self-service account', () => {
         })
       ).statusCode,
     ).toBe(200);
+    const c2 = c;
     // all sessions closed, login impossible, username can't be reused
     expect(
       (await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: c2 } }))

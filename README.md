@@ -1,0 +1,46 @@
+# ETCO Logistics Contracting Dashboard
+
+Internal contracting dashboard for the WFP Ethiopia Logistics Contracting Section. Each of the 4 PCs runs it **locally in Docker**, and all of them share **one Supabase Postgres database**.
+
+> Product spec: [docs/SPEC.md](docs/SPEC.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · Progress: [docs/PROGRESS.md](docs/PROGRESS.md)
+
+## Install on an office PC
+
+1. Install **Docker Desktop** and **Git**.
+2. Clone the repository:
+   ```bash
+   git clone git@github.com:abelasnake777/etco-contracting-dashboard.git
+   cd etco-contracting-dashboard
+   ```
+3. Create the settings file: copy `.env.example` to `.env`, then paste in this PC's database connection string. The installer provides it; **never commit or share `.env`**.
+4. Start the app:
+   ```bash
+   docker compose up -d
+   ```
+   or open the folder in Docker Desktop and press **▶ Run**. The first start builds the app, which takes a few minutes.
+5. Open **http://localhost:8737**.
+
+Stop it with `docker compose down`. Your data is in the shared database, so stopping a PC loses nothing.
+
+**Update to a new release:**
+```bash
+git pull
+docker compose up -d --build
+```
+
+If port 8737 is already used on a PC, set `APP_PORT=<other port>` in `.env`.
+
+## Development
+
+```bash
+npm install
+npm run db:up          # local Postgres on 127.0.0.1:54329 (dev/tests only)
+npm test               # unit + database tests
+npm run dev:server     # API on http://127.0.0.1:8737  (reads ../../.env)
+npm run dev:web        # UI on http://localhost:5173 (proxies /api)
+npm run typecheck && npm run build
+```
+
+Layout: `apps/server` (Fastify + Kysely), `apps/web` (React + Vite + Tailwind), `packages/shared` (shared types and rules).
+
+AI agents (Claude Code, Codex): read [AGENTS.md](AGENTS.md) first.

@@ -1,0 +1,88 @@
+# Decisions Log
+
+> **The authoritative record of every decision the user has made.** Add a new numbered entry whenever the user states a rule, answer or change of mind. Never silently edit an old entry: mark it `SUPERSEDED by #N` and add the new one.
+> Format: `#N · date · topic` — decision — *(source)*.
+> Entries marked **A-n** are **assumptions I made** that the user has not yet confirmed.
+
+## Answers to the clarification round (2026-12-06)
+
+### A. Data and business rules
+1. **One record = one whole contracting round** (EOI → RFQ → addenda → award → extensions → contract management).
+2. **Reference numbers** (EOI, RFQ, addendum) are **typed by hand** and **unique across the whole system**. The system's internal Record ID is separate.
+3. **NR / DQ / IQ** = Non-Responsive / Disqualified / Incomplete-Invalid Quotation. They are **counts**. Checks (NR+DQ+IQ+qualified = respondents; respondents ≤ invited) are **warnings, not blockers**.
+4. **Tariff or Single** = rate schedule vs one-off lump sum. A simple dropdown that changes no other fields.
+5. **Contract Award** = list of awardees, each with a value. Contract Value = calculated total.
+6. **Currency**: the user **selects the currency** on each money value.
+7. **Addenda and extensions can both repeat.**
+8. **Exist / Not**: a toggle that reveals fields. Acceptance/decline = each awarded company marked Accepted or Declined.
+9. **Shared Provider Register** used by every provider list (name, contact person, phone, email, notes).
+10. **Contract measures**: company, linked contract, date, reason, reference. Blacklist / removal from shortlist give a **warning only**. No attachments in v1.
+11. Gaps in the source document were **oversights**: make the field lists consistent across services (users can archive extras).
+12. Pest Control, "Other Logistics Services" and LCC meetings are **not built in**. Users add them later with the form builder.
+13. **No historical data import** needed.
+14. Dates in **both Gregorian and Ethiopian** calendars.
+
+### B. Form builder
+15. **Visual form builder only.** Adding a field **must update the database** automatically. Fields have options such as *unique*, *numbers only*, etc.
+16. Field-type set as proposed (text, long text, number, money, date, date range, dropdown, multi-select, Exist/Not with dependants, provider list, repeating group, calculated).
+17. Validation rules: required, min/max, unique, end ≥ start, conditional visibility. **Nothing more needed.**
+18. Fields are **archived, never deleted**. Archiving a field **that has data** requires **approval from all users**.
+19. **All four members** may edit built-in and custom services. The system shows **who created and edited** what.
+
+### C. Accounts, security, concurrency
+20. **The installer (the user) creates accounts** on each machine. Members can **edit and delete** their own account.
+21. **Lockout after 5 wrong PINs (5 min)** and **auto-logout after 30 min** of inactivity.
+22. Members can delete **only their own** account. Their **history and records stay**.
+23. **The record locks** while someone edits it (exclusive lock).
+24. Live updates about every **5–10 s**. Neon isn't required; use whatever free database works well for this.
+25. **Notes on records and fields**, plus **flags that can be resolved**.
+26. Audit: **field-level before/after**, **login/logout**, **failed logins**: all of them.
+
+### D. Reports and exports
+27. "My elapsed time" = **(a) launch → closing** and **(b) launch → award** as filterable durations, plus **(d) a date-range filter**.
+28. Member-actions filter = **both** (records by member, and an activity report per member).
+29. Editable reports = saved designs + editable narrative. The numbers are always calculated live.
+30. Word export follows the **Quarterly Highlights layout** with the **WFP logo** (taken from the reference report → `docs/wfp-logo.png`).
+31. Periods: **free date range plus saved named periods**.
+32. Excel: **data only, no charts, one sheet per service**.
+
+### E. Deployment
+33. Storing the data on a free cloud database is **allowed** by the organisation.
+34. Software can be installed on the PCs. **Run with Docker**: clone the repo → `docker compose up` (CLI or Docker GUI) → `docker compose down` to stop.
+35. **Local server + browser** (localhost) architecture.
+36. Database: **Supabase**. The user has no account yet.
+37. **Per-PC database role** with limited rights. The connection string stays on the PC.
+38. Backups: **manual button and automatic daily**, JSON (restorable) + Excel.
+39. **Connection required** (no offline mode). Clear waking/reconnecting screen.
+40. Updates are distributed through **GitHub Releases**.
+
+### F. Interface
+41. **English only**, **light and dark themes**, **purple and white** palette. The user shared Pinterest boards "purple-and-white-website-theme" (light) and "purple-website-design-inspiration" (dark) as inspiration.
+42. **Desktop screens only.**
+43. Dashboard home shows **headline figures, recent activity, who's online, open notes/flags**: all of them.
+
+## Assumptions (all confirmed 2026-12-06, see #44)
+- **A-1** · Every form field becomes a **real Postgres column** (child tables for repeating groups), created by the form builder in one transaction. This is my reading of Decision 15.
+- **A-2** · Accounts are created by the installer through an **installer-only page unlocked by `INSTALLER_KEY`** in `.env`, plus a CLI command.
+- **A-3** · Money values can optionally carry a **USD exchange rate**, so reports can show a USD-equivalent total. Different currencies are never summed without a rate.
+- **A-4** · Record locks **expire after 60 s** without a heartbeat (e.g. the PC crashed). There is **no forced takeover**; a stale lock frees itself.
+- **A-5** · Records can be saved as **drafts** with missing *required* fields (flagged "Incomplete"). Unique and type rules always apply.
+- **A-6** · An **Award Date** field is added to RFQ, because filter 27(b) "launch → award" needs it.
+- **A-7** · Restoring a backup is a **CLI-only** installer action, into an empty database.
+- **A-8** · Supabase **Session pooler** (IPv4) connection string, plus an optional GitHub Actions keep-alive so the free project never pauses.
+- **A-9** · Changing a field's **type** is blocked once it has data. The user adds a new field instead.
+- **A-10** · Colour values in SPEC §13 are my reading of "purple and white". Pinterest pages could not be fetched; the palette will be adjusted after the first-screens review.
+
+## Later decisions
+44. **2026-12-06 · Assumptions** — A-1 … A-10 are all **confirmed** by the user.
+45. **2026-12-06 · Agents** — **OpenAI Codex works alongside Claude** on this repo. Shared rules live in `AGENTS.md`, which Codex reads automatically and CLAUDE.md imports. Codex may create its own notes in `docs/agents/codex/` and must follow the same logging, decision and claim rules.
+46. **2026-12-06 · GitHub** — The project uses the GitHub account **abelasnake777** (abelasnake2003@gmail.com), **not** gt231 (the account the default SSH key logs into). Repo-local git identity is set, and pushes go through the SSH alias `github-abelasnake777` with a dedicated key `~/.ssh/id_ed25519_abelasnake777`.
+47. **2026-12-06 · Repo hygiene** — `.docx` source files and `tempo.txt` stay out of git.
+
+48. **2026-12-06 · Git workflow (ALWAYS)** — After every prompt that **successfully completes a task** (code, docs or config changed and verified), the agent **commits and pushes automatically** to `origin` (github.com/abelasnake777/etco-contracting-dashboard). Supersedes the "commit only when asked" rule. If verification fails, don't push broken work; report it instead.
+49. **2026-12-06 · Phase 0 go-ahead** — User approved the build. Supabase project created: region **eu-west-1 (Ireland)**, Free/Nano. The Supabase ↔ GitHub integration is **not** used (the app runs its own migrations); see the session log.
+
+50. **2026-12-06 · Local port** — The default local address is **http://localhost:8737**, not 8080, because 8080 was already used on the dev PC and is commonly taken. It can be changed per PC with `APP_PORT` in `.env`.
+51. **2026-12-06 · Supabase GitHub integration** — **Do not** enable Supabase's GitHub "Deploy to production" integration. The app applies its own migrations at start-up and the form builder changes the schema at runtime, so Supabase applying `supabase/` migrations would conflict.
+
+_(append here: #52, …)_

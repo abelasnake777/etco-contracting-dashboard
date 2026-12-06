@@ -1,0 +1,38 @@
+# ETCO Logistics Contracting Dashboard
+#   Start:  docker compose up -d      → http://localhost:8737
+#   Stop:   docker compose down
+#   Update: git pull && docker compose up -d --build
+name: etco-dashboard
+
+services:
+  app:
+    build: .
+    image: etco-dashboard:local
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      HOST: 0.0.0.0           # inside the container; published to 127.0.0.1 only (below)
+      APP_PORT: 8080
+    ports:
+      - '127.0.0.1:${APP_PORT:-8737}:8080'
+    volumes:
+      - ./backups:/app/backups
+    restart: unless-stopped
+
+  # Local Postgres for development and tests only:  npm run db:up
+  # Never used by the 4 office PCs (they use Supabase).
+  db:
+    profiles: ['dev']
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: etco
+      POSTGRES_PASSWORD: etco
+      POSTGRES_DB: etco
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      - etco-dev-db:/var/lib/postgresql/data
+
+volumes:
+  etco-dev-db:

@@ -1,0 +1,68 @@
+# Build Progress
+
+> Tick a box only when the work is **done and verified** (tests pass, or it was checked by running the app). Estimates are hands-on build hours.
+
+**Status:** ✅ Phase 0 done 2026-12-06 (live Supabase check pending) · ▶ Phase 1 next · **Version target:** v1.0
+
+## Prerequisites (user)
+- [x] Create a free **Supabase** account and project (region close to Ethiopia, e.g. `eu-central-1` Frankfurt). Send me nothing secret in chat; I'll explain exactly where to paste the connection string.
+- [x] Create a **GitHub** repository: `abelasnake777/etco-contracting-dashboard`
+- [ ] Docker Desktop installed on all 4 PCs.
+
+## Phase 0 — Foundation (~3 h)
+- [x] Monorepo scaffold (server / web / shared), TypeScript, Prettier + typecheck, Vitest
+- [x] Dockerfile + docker-compose.yml (127.0.0.1:**8737**, ./backups volume, healthcheck): verified with `docker compose up`
+- [x] `.env.example`, config loader, TLS options, wake-up retry with backoff (outage + recovery verified locally)
+- [ ] **Live connection to Supabase verified** (needs the user's `.env` with the Session-pooler URL)
+- [x] Migration runner with advisory lock (4 simultaneous starts tested); `core` schema (22 tables, append-only audit trigger)
+- [x] Local dev database (postgres:16 container, `npm run db:up`) for tests
+- [x] GitHub Actions CI (typecheck, tests with Postgres, build, Docker build)
+- [x] "Waking up the database" status screen with purple/white light and dark themes
+
+## Phase 1 — Accounts, sessions, audit (~4 h)
+- [ ] Installer accounts page (INSTALLER_KEY) + CLI `user:create`
+- [ ] Login (username + PIN), bcrypt, lockout 5 tries / 5 min, failed-login audit
+- [ ] Sessions with login/logout times, 30-min auto-logout
+- [ ] Self-service: edit name/PIN, irreversible self-delete (history kept)
+- [ ] Append-only audit log with before/after values
+
+## Phase 2 — Form-builder engine (~10 h)
+- [ ] Field-type registry (shared) + Zod generator + validation rules
+- [ ] DDL engine: definition diff → transactional ALTER/CREATE, unique/check constraints, child and link tables
+- [ ] System-wide reference registry
+- [ ] Conditional visibility, Exist/Not groups, repeating groups, calculated fields
+- [ ] Archive / restore; unanimous archive requests with votes
+- [ ] Form-builder UI with live preview; form-edit lock
+- [ ] Seed the 6 built-in services (SPEC §4)
+
+## Phase 3 — Records and providers (~7 h)
+- [ ] Provider Register (CRUD, blacklist/removed flags, inline add)
+- [ ] Create New / Select Saved; record page with process tabs; drafts
+- [ ] Atomic save; warnings vs errors
+- [ ] Ethiopian ⇄ Gregorian calendar (display and entry)
+- [ ] Currency list + money input
+
+## Phase 4 — Collaboration (~4 h)
+- [ ] Presence heartbeat + Who's online
+- [ ] Exclusive record locks (60 s expiry), lock banner
+- [ ] Notes (record/field, threaded), flags + resolve
+- [ ] Record History tab + global Activity page
+
+## Phase 5 — Reports and dashboard (~8 h)
+- [ ] Filter engine (all 9 filters, any combination) + named periods
+- [ ] Dashboard figures and charts
+- [ ] Report designer, saved reports, narrative editor, view-only mode
+
+## Phase 6 — Exports and backups (~5 h)
+- [ ] Word export (Quarterly Highlights layout, WFP logo, charts)
+- [ ] Excel export (one sheet per service, data only)
+- [ ] JSON + Excel backup (manual + daily, keep 30), CLI restore
+
+## Phase 7 — Polish and release (~5 h)
+- [ ] Purple/white light and dark theme, final UI pass
+- [ ] End-to-end tests (login, record, lock conflict, add field, exports)
+- [ ] README install guide for the 4 PCs; per-PC role setup script
+- [ ] GitHub Actions: build, test, release; optional keep-alive workflow
+- [ ] v1.0 release
+
+**Total estimate: ~46 h of build work** (range 35–55 h).

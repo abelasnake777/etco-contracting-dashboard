@@ -1,0 +1,35 @@
+# Session Log
+
+> One entry is appended **after every prompt** (enforced by the `UserPromptSubmit` hook in `.claude/settings.json`). Newest at the bottom.
+> Format: `## YYYY-MM-DD HH:MM — <short title>` · **Asked** · **Did** · **Files** · **Open items**
+
+## 2026-12-06 — Requirements intake and clarifying questions
+- **Asked:** Review the requirements and the Bety's Project.docx, and ask clarifying questions before building.
+- **Did:** Read both .docx files (spec and the sample Quarterly Highlights report). Asked 43 grouped questions with suggested defaults.
+- **Files:** none
+- **Open items:** waiting for answers.
+
+## 2026-12-06 — Answers received; project docs written
+- **Asked:** Answers to the 43 questions. Requested a time estimate, a detailed .md spec, and helper .md files that save each decision and update automatically after each prompt. Not to start building until approved.
+- **Did:** Wrote docs/SPEC.md, docs/ARCHITECTURE.md, docs/DECISIONS.md (43 decisions + 10 assumptions), docs/PROGRESS.md (phased plan with estimates), this log, and CLAUDE.md. Added a UserPromptSubmit hook (.claude/settings.json → .claude/hooks-reminder.sh) that reminds Claude every prompt to update the decisions and this log. Extracted the WFP logo from the sample report into docs/wfp-logo.png.
+- **Files:** CLAUDE.md, docs/*.md, docs/wfp-logo.png, .claude/settings.json, .claude/hooks-reminder.sh
+- **Open items:** user to confirm assumptions A-1…A-10, give approval to build, and create Supabase + GitHub accounts.
+
+## 2026-12-06 — [Claude] Assumptions confirmed; Codex + GitHub setup
+- **Asked:** Confirmed A-1…A-10. Asked whether Codex can use and create .md files, what a "Supabase project" means, and to configure GitHub (account abelasnake777) and Supabase now.
+- **Did:** Moved the shared agent rules into AGENTS.md (Codex reads it automatically) and made CLAUDE.md import it. Added docs/agents/{claude,codex}/ for agent notes. Ran `git init` with a repo-local identity of abelasnake777. Created SSH key ~/.ssh/id_ed25519_abelasnake777 plus the `github-abelasnake777` host alias in ~/.ssh/config, because the default key logs in as gt231. Added .gitignore and .env.example. Recorded decisions #44–47.
+- **Files:** AGENTS.md, CLAUDE.md, .gitignore, .env.example, docs/DECISIONS.md, docs/agents/*, ~/.ssh/config, ~/.ssh/id_ed25519_abelasnake777(.pub)
+- **Open items:** user to add the public key to abelasnake777 and create the GitHub repo; user to create the Supabase project; no commits yet; waiting for an explicit go to start Phase 0.
+
+## 2026-12-06 — [Claude] Checked SSH key screenshot
+- **Asked:** Is the "Add new SSH key" form on GitHub filled in correctly?
+- **Did:** Compared the screenshot with ~/.ssh/id_ed25519_abelasnake777.pub. The key matches, and the type (Authentication Key) is right. The comment was left off, which is fine.
+- **Files:** docs/SESSION_LOG.md
+- **Open items:** user clicks "Add SSH key" and creates the repo; then verify with `ssh -T github-abelasnake777`; go-ahead for Phase 0.
+
+## 2026-12-06 — [Claude] Phase 0 built, verified, pushed
+- **Asked:** The GitHub repo is created and the SSH key added. The Supabase project is created (eu-west-1). Build Phase 0 and push. New ALWAYS rule: commit and push after every successful task.
+- **Did:** Recorded decisions #48–51 and updated AGENTS.md and the hook for auto commit+push. Built Phase 0: npm-workspaces monorepo (shared/server/web), Fastify server with config validation, TLS options, credential redaction, retry with backoff, Kysely migrator (advisory lock) + core schema migration (22 tables, append-only audit trigger, system-wide reference uniqueness). React/Vite/Tailwind status screen with purple light and dark themes and the WFP logo. Dockerfile + compose (127.0.0.1:8737), README, GitHub Actions CI. Verified: typecheck, 11 tests (incl. 4 concurrent migrations), web build, Docker image, `docker compose up` healthy, SPA routing, DB outage → "waking up" → automatic recovery, no credentials in logs.
+- **Files:** package.json, tsconfig.base.json, Dockerfile, docker-compose.yml, .dockerignore, .prettier*, .github/workflows/ci.yml, README.md, apps/server/**, apps/web/**, packages/shared/**, docs/*.md, AGENTS.md, .claude/hooks-reminder.sh
+- **Open items:** user puts the Supabase Session-pooler URL in `.env` so the live connection can be checked; turn off Supabase's GitHub integration; next is Phase 1 (accounts, sessions, audit).
+- **Note:** a dev-only `.env` (local Postgres) was created on this PC because none existed. Replace it with the Supabase one.

@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+# runtime
+backups/
+node_modules/
+dist/
+coverage/
+*.log
+# source documents (internal; kept out of the repo)
+*.docx
+.~lock.*
+# local agent settings
+.claude/settings.local.json
+tempo.txt

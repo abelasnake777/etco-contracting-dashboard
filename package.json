@@ -1,0 +1,29 @@
+{
+  "name": "etco-contracting-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ETCO Logistics Contracting Dashboard (internal, 4 users)",
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @etco/shared && npm run build -w @etco/server && npm run build -w @etco/web",
+    "typecheck": "npm run build -w @etco/shared && npm run typecheck -w @etco/server && npm run typecheck -w @etco/web",
+    "test": "npm run build -w @etco/shared && npm run test -w @etco/shared && npm run test -w @etco/server",
+    "dev:server": "npm run build -w @etco/shared && npm run dev -w @etco/server",
+    "dev:web": "npm run dev -w @etco/web",
+    "db:up": "docker compose --profile dev up -d db",
+    "db:down": "docker compose --profile dev stop db",
+    "migrate": "npm run migrate -w @etco/server",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

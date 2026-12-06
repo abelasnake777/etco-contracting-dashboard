@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+/* Purple & white palette (docs/SPEC.md §13). Components use these tokens only. */
+:root,
+[data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #f6f3fc;
+  --surface-2: #ede7f9;
+  --border: #e2d9f3;
+  --primary: #6d28d9;
+  --primary-strong: #4c1d95;
+  --primary-contrast: #ffffff;
+  --accent: #a78bfa;
+  --text: #1f1633;
+  --muted: #6b6280;
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+}
+[data-theme='dark'] {
+  --bg: #130e1f;
+  --surface: #1e1631;
+  --surface-2: #2a1f45;
+  --border: #3a2d5c;
+  --primary: #a78bfa;
+  --primary-strong: #c4b5fd;
+  --primary-contrast: #130e1f;
+  --accent: #c4b5fd;
+  --text: #ede9fe;
+  --muted: #a59cbf;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-accent: var(--accent);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  min-width: 1366px;
+}

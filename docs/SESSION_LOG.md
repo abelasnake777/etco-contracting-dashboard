@@ -80,4 +80,4 @@
   - **Bug found and fixed:** new dropdown options were rejected ("Invalid; Invalid") → empty option values are now named by the server, and short validation messages name the field (regression test added).
 - **Files:** apps/server/src/{forms/*,records/service.ts,services/providers.ts,routes/workspace.ts,locks.ts,db.ts,errors.ts,app.ts,index.ts,migrate.ts,migrations/0003_form_builder.ts}, apps/server/test/{workspace,db}.test.ts, packages/shared/src/{forms,logic,ethiopian,logic.test}.ts, apps/web/src/{data.ts,App.tsx,components/{fields,Shell,ArchiveRequestsBanner}.tsx,pages/{Records,Record,Services,FormBuilder,Providers}Page.tsx}, docs/*
 - **Open items:** confirm A-16 and the new assumptions A-17…A-23; user creates the 4 real accounts; next is Phase 4 (presence, notes/flags, Activity page).
-
+- **Live (Supabase):** rebuilt the Docker app; migration 0003 applied and the six built-in services seeded on the shared database (one-time, took about 5 minutes over the network; the other PCs will skip it). App healthy at http://localhost:8737.

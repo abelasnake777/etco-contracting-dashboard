@@ -59,3 +59,24 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 export function redact(text: string): string {
   return text.replace(/(postgres(?:ql)?:\/\/)[^@\s]+@/gi, '$1***@');
 }
+
+/**
+ * Builds DATABASE_URL from a string pasted from Supabase (with its [YOUR-PASSWORD]
+ * placeholder) plus the password: URL-encodes the password and turns TLS on for Supabase.
+ */
+export function buildDatabaseUrl(pasted: string, password: string): string {
+  const cleaned = pasted.trim().replace(/^["']|["']$/g, '');
+  if (!/^postgres(ql)?:\/\//.test(cleaned)) {
+    throw new Error(
+      'That does not look like a connection string. It must start with postgresql://',
+    );
+  }
+  // Supabase shows the password as a placeholder: [YOUR-PASSWORD] or [YOUR_PASSWORD].
+  const placeholder = /\[YOUR[-_]PASSWORD\]/i;
+  const withPw = placeholder.test(cleaned) ? cleaned.replace(placeholder, '__PW__') : cleaned; // password already inside (or none needed)
+  const url = new URL(withPw.replace('__PW__', 'placeholder'));
+  if (placeholder.test(cleaned)) url.password = encodeURIComponent(password);
+  const isSupabase = /supabase\.(com|co)$/.test(url.hostname);
+  if (isSupabase && !url.searchParams.has('sslmode')) url.searchParams.set('sslmode', 'require');
+  return url.toString();
+}

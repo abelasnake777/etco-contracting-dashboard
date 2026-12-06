@@ -33,3 +33,9 @@
 - **Files:** package.json, tsconfig.base.json, Dockerfile, docker-compose.yml, .dockerignore, .prettier*, .github/workflows/ci.yml, README.md, apps/server/**, apps/web/**, packages/shared/**, docs/*.md, AGENTS.md, .claude/hooks-reminder.sh
 - **Open items:** user puts the Supabase Session-pooler URL in `.env` so the live connection can be checked; turn off Supabase's GitHub integration; next is Phase 1 (accounts, sessions, audit).
 - **Note:** a dev-only `.env` (local Postgres) was created on this PC because none existed. Replace it with the Supabase one.
+
+## 2026-12-06 — [Claude] Explained the connection string; added `npm run setup:db`
+- **Asked:** Didn't understand the "connection string" or the "Session pooler" (screenshot showed Supabase Connect → Framework tab / Next.js). Confirmed: won't connect GitHub to Supabase.
+- **Did:** Explained the Direct tab → Session pooler. Added a guided `npm run setup:db` command: paste the string, type the password hidden, and it URL-encodes the password, adds sslmode=require, warns on the IPv6 direct address, tests the connection with clear error hints, and only then writes `.env` (backup kept). Tests for URL building (11 server tests pass). Verified end to end against local Postgres: wrong password leaves .env unchanged, right password saves it. README updated.
+- **Files:** apps/server/src/cli/setup-env.ts, apps/server/src/config.ts, apps/server/test/config.test.ts, apps/server/package.json, package.json, README.md
+- **Open items:** user runs `npm run setup:db` with the real Supabase string, then `docker compose up -d --build` → confirm green screen; then Phase 1.

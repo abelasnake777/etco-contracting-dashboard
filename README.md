@@ -12,7 +12,10 @@ Internal contracting dashboard for the WFP Ethiopia Logistics Contracting Sectio
    git clone git@github.com:abelasnake777/etco-contracting-dashboard.git
    cd etco-contracting-dashboard
    ```
-3. Create the settings file: copy `.env.example` to `.env`, then paste in this PC's database connection string. The installer provides it; **never commit or share `.env`**.
+3. Create the settings file (`.env`). **Never commit or share `.env`.**
+   - **Guided (needs Node.js):** run `npm install` once, then `npm run setup:db`. Paste the Supabase *Session pooler* string, then type the database password (hidden). The command tests the connection and writes `.env`.
+   - **Manual:** copy `.env.example` to `.env` and set `DATABASE_URL`. The password must be URL-encoded, and the URL must end with `?sslmode=require`.
+   - Where to find the string: Supabase → **Connect** (top bar) → **Direct** tab → Method **Session pooler** → copy.
 4. Start the app:
    ```bash
    docker compose up -d

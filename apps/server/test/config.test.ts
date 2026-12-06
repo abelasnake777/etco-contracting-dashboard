@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig, parseDatabaseUrl, redact } from '../src/config.js';
+import { buildDatabaseUrl, loadConfig, parseDatabaseUrl, redact } from '../src/config.js';
 import { withRetry } from '../src/db.js';
 
 describe('config', () => {
@@ -47,5 +47,23 @@ describe('withRetry', () => {
         { maxAttempts: 2, sleep: async () => {} },
       ),
     ).rejects.toThrow('nope');
+  });
+});
+
+describe('buildDatabaseUrl (setup:db)', () => {
+  const pasted =
+    'postgresql://postgres.rxwq:[YOUR-PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:5432/postgres';
+  it('inserts the password URL-encoded and enables TLS for Supabase', () => {
+    const url = buildDatabaseUrl(pasted, 'p@ss:w/rd#1');
+    expect(url).toContain('postgres.rxwq:p%40ss%3Aw%2Frd%231@aws-0-eu-west-1.pooler.supabase.com');
+    expect(url).toContain('sslmode=require');
+    // round-trips back to the exact password
+    expect(decodeURIComponent(new URL(url).password)).toBe('p@ss:w/rd#1');
+  });
+  it('leaves local URLs without TLS and rejects non-URLs', () => {
+    expect(buildDatabaseUrl('postgresql://etco:etco@127.0.0.1:54329/etco', '')).not.toContain(
+      'sslmode',
+    );
+    expect(() => buildDatabaseUrl('hello', 'x')).toThrow(/postgresql:\/\//);
   });
 });

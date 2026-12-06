@@ -21,7 +21,8 @@
     "db:down": "docker compose --profile dev stop db",
     "migrate": "npm run migrate -w @etco/server",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "setup:db": "npm run build -w @etco/shared && npm run setup:db -w @etco/server"
   },
   "devDependencies": {
     "prettier": "^3.10.2"

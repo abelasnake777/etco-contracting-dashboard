@@ -165,6 +165,10 @@ export function workspaceRoutes(
   });
 
   // ───── records ─────
+  /** Every reference number in the system, for reference pickers (SPEC §4.5). */
+  app.get('/api/references', auth, async () => ({
+    references: await records.listReferences(db),
+  }));
   app.get('/api/records', auth, async (req) => {
     const q = z
       .object({

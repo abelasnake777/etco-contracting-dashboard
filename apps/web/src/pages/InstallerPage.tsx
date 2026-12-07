@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { InstallerUserRow } from '@etco/shared';
 import { api, ApiFailure } from '../api';
 import { Alert, Button, Card, Field, Input, PinInput, fmtDateTime } from '../components/ui';
+import { LogoTile } from '../components/Logo';
 
 const KEY_STORE = 'etco-installer-key';
 
@@ -33,7 +34,7 @@ export function InstallerPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src="/wfp-logo.png" alt="WFP" className="h-10 w-10" />
+          <LogoTile size="md" />
           <div>
             <h1 className="text-2xl font-semibold">Installer · Accounts</h1>
             <p className="text-sm text-muted">

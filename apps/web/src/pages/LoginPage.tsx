@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { ApiFailure } from '../api';
 import { Alert, Button, Field, Input, PinInput } from '../components/ui';
+import { LogoTile, WfpEmblem } from '../components/Logo';
 
 export function LoginPage() {
   const { me, login, notice } = useAuth();
@@ -29,25 +30,56 @@ export function LoginPage() {
 
   return (
     <div className="flex h-full">
-      <aside className="flex w-[460px] flex-col justify-between bg-[#4c1d95] p-10 text-white">
-        <div className="flex items-center gap-3">
-          <img src="/wfp-logo.png" alt="WFP" className="h-12 w-12 rounded bg-white p-1" />
-          <div className="text-sm opacity-90">World Food Programme · Ethiopia</div>
+      <aside className="relative flex w-[480px] shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#2e1065] via-[#4c1d95] to-[#6d28d9] p-10 text-white">
+        {/* Large faded emblem in the corner, part of the background. */}
+        <WfpEmblem
+          label=""
+          className="pointer-events-none absolute -right-24 -bottom-[210px] h-[420px] w-[420px] text-white opacity-[0.07]"
+        />
+        <div className="relative flex items-center gap-4">
+          <WfpEmblem className="h-16 w-16 text-white" />
+          <div className="border-l border-white/25 pl-4 leading-tight">
+            <div className="font-semibold">World Food Programme</div>
+            <div className="text-sm text-white/75">Ethiopia Country Office</div>
+          </div>
         </div>
-        <div>
-          <h1 className="text-3xl font-bold leading-tight">ETCO Logistics Contracting Dashboard</h1>
-          <p className="mt-3 opacity-80">
+        <div className="relative">
+          <div className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
+            Logistics Contracting Section
+          </div>
+          <h1 className="text-4xl font-bold leading-tight">ETCO Logistics Contracting Dashboard</h1>
+          <p className="mt-4 max-w-sm text-white/80">
             EOIs, RFQs, contracts and reports for the Logistics Contracting Section.
           </p>
+          <ul className="mt-8 space-y-2.5 text-sm text-white/85">
+            {[
+              'Every contracting round, from EOI to award',
+              'One shared, live workspace for the team',
+              'Reports ready for Word and Excel',
+            ].map((t) => (
+              <li key={t} className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#c4b5fd]" />
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="text-xs opacity-60">Shared workspace · every action is recorded</div>
+        <div className="relative text-xs text-white/60">
+          Shared workspace · every action is recorded
+        </div>
       </aside>
 
-      <main className="flex flex-1 items-center justify-center bg-bg p-8">
-        <form onSubmit={submit} className="w-[380px] space-y-5">
-          <div>
-            <h2 className="text-2xl font-semibold">Log in</h2>
-            <p className="text-sm text-muted">Use your username and 4-digit PIN.</p>
+      <main className="flex flex-1 items-center justify-center bg-surface p-8">
+        <form
+          onSubmit={submit}
+          className="w-[420px] space-y-5 rounded-2xl border border-line bg-bg p-9 shadow-[0_10px_40px_-12px_rgba(76,29,149,0.25)]"
+        >
+          <div className="flex items-center gap-3">
+            <LogoTile size="md" />
+            <div>
+              <h2 className="text-2xl font-semibold">Log in</h2>
+              <p className="text-sm text-muted">Use your username and 4-digit PIN.</p>
+            </div>
           </div>
           {notice && <Alert tone="info">{notice}</Alert>}
           {error && <Alert tone="danger">{error}</Alert>}

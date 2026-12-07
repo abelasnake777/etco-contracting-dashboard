@@ -27,6 +27,7 @@ describe('migrations (local Postgres)', () => {
       '0001_core_schema',
       '0002_one_session_per_user',
       '0003_form_builder',
+      '0004_reference_picker',
     ]);
     const t = await sql<{
       n: number;

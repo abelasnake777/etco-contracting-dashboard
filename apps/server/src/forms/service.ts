@@ -82,6 +82,7 @@ const optionsSchema = z
     referenceKind: z.enum(['eoi', 'rfq', 'addendum', 'other']).optional(),
     unit: z.string().max(20).optional(),
     placeholder: z.string().max(80).optional(),
+    suggestReferences: z.boolean().optional(),
   })
   .strict();
 
@@ -920,6 +921,7 @@ export async function createFieldIn(
   const options = normaliseChoices(input.options as FieldOptions);
   if (input.type === 'reference' && !options.referenceKind) options.referenceKind = 'other';
   await checkFieldOptions(trx, processId, groupId, input.type, options);
+  await assertLabelFree(trx, processId, groupId, input.label);
   const key = await uniqueKey(trx, processId, input.key ?? slugKey(input.label));
   await checkVisibility(trx, processId, groupId ? null : (input.visibility ?? null), key);
   const rules = cleanRules(input.type, input.rules);
@@ -1019,6 +1021,30 @@ export async function createProcess(
   );
 }
 
+/** Two active fields with the same label in one place would be ambiguous in forms, reports and exports. */
+async function assertLabelFree(
+  trx: Kysely<Database>,
+  processId: string,
+  groupId: string | null,
+  label: string,
+  exceptFieldId?: string,
+) {
+  let q = trx
+    .selectFrom('core.fields')
+    .select('id')
+    .where('process_id', '=', processId)
+    .where('archived_at', 'is', null)
+    .where(sql<boolean>`lower(trim(label)) = lower(trim(${label}))`);
+  q = groupId ? q.where('group_id', '=', groupId) : q.where('group_id', 'is', null);
+  if (exceptFieldId) q = q.where('id', '<>', exceptFieldId);
+  if (await q.executeTakeFirst())
+    throw new HttpError(
+      409,
+      'duplicate_label',
+      `There is already a field called “${label.trim()}” here. Use a different name.`,
+    );
+}
+
 /** Rename, change rules/options/visibility, or change type (only while the field holds no data). */
 export async function updateField(
   db: Kysely<Database>,
@@ -1097,7 +1123,16 @@ export async function updateField(
       rules = cleanRules(type, patch.rules ?? f.rules ?? {});
       set.rules = JSON.stringify(rules);
     }
-    if (patch.label !== undefined) set.label = patch.label;
+    if (patch.label !== undefined) {
+      await assertLabelFree(
+        trx,
+        String(f.process_id),
+        f.group_id ? String(f.group_id) : null,
+        patch.label,
+        fieldId,
+      );
+      set.label = patch.label;
+    }
     if (patch.helpText !== undefined) set.help_text = patch.helpText;
     if (patch.visibility !== undefined) {
       if (f.group_id)
@@ -1407,6 +1442,18 @@ export async function cancelArchiveRequest(db: Kysely<Database>, actor: Actor, r
 export async function restoreField(db: Kysely<Database>, actor: Actor, fieldId: string) {
   const serviceId = await serviceOfField(db, fieldId);
   return mutateForm(db, serviceId, actor, async (trx) => {
+    const f = await trx
+      .selectFrom('core.fields')
+      .select(['process_id', 'group_id', 'label'])
+      .where('id', '=', fieldId)
+      .executeTakeFirstOrThrow();
+    await assertLabelFree(
+      trx,
+      String(f.process_id),
+      f.group_id ? String(f.group_id) : null,
+      f.label,
+      fieldId,
+    );
     await setFieldArchived(trx, actor, fieldId, false);
   });
 }

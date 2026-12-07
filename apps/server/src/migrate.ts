@@ -3,12 +3,14 @@ import type { Database } from './db.js';
 import * as m0001 from './migrations/0001_core_schema.js';
 import * as m0002 from './migrations/0002_one_session_per_user.js';
 import * as m0003 from './migrations/0003_form_builder.js';
+import * as m0004 from './migrations/0004_reference_picker.js';
 
 /** Static list (not file-scanning) so it works the same under tsx and compiled dist. */
 const migrations: Record<string, Migration> = {
   '0001_core_schema': m0001,
   '0002_one_session_per_user': m0002,
   '0003_form_builder': m0003,
+  '0004_reference_picker': m0004,
 };
 
 const provider: MigrationProvider = { getMigrations: async () => migrations };

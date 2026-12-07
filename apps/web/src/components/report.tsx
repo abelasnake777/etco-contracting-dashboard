@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  formatAmount,
   DATASETS,
   PROVIDER_ROLE_LABELS,
   formatBothCalendars,
@@ -19,10 +20,13 @@ import {
 import { api } from '../api';
 import { errMsg, useCurrencies, useProviders, useServices } from '../data';
 import { Bars, Columns, DataTable, Donut, Lines, Stat, fmt } from './charts';
-import { Button } from './ui';
+import { Button, fmtDateTime } from './ui';
+import { WfpEmblem } from './Logo';
 
 export const moneyText = (list: MoneyValue[]) =>
-  list.length ? list.map((m) => `${fmt(m.amount ?? 0)} ${m.currency ?? ''}`).join(' + ') : '—';
+  list.length
+    ? list.map((m) => `${formatAmount(m.amount ?? 0)} ${m.currency ?? ''}`).join(' + ')
+    : '—';
 
 export function useMembers() {
   return useQuery({
@@ -54,7 +58,7 @@ export function SummaryTiles({ r }: { r: ReportResult }) {
         value={<span className="text-xl">{moneyText(s.totalValue)}</span>}
         sub={
           s.totalValueUsd != null && s.totalValue.length > 1
-            ? `≈ ${fmt(s.totalValueUsd)} USD`
+            ? `≈ ${formatAmount(s.totalValueUsd)} USD`
             : undefined
         }
       />
@@ -408,14 +412,13 @@ export function ReportView({
 }) {
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-4 border-b border-line pb-4">
-        <img src="/wfp-logo.png" alt="WFP" className="h-14 w-14" />
-        <div>
-          <h2 className="text-2xl font-bold text-primary-strong">{def.title}</h2>
-          <div className="text-sm text-muted">
+      <div className="flex items-center gap-5 rounded-2xl [-webkit-print-color-adjust:exact] [print-color-adjust:exact] bg-gradient-to-br from-[#2e1065] via-[#4c1d95] to-[#6d28d9] px-6 py-5 text-white">
+        <WfpEmblem className="h-16 w-16 text-white" />
+        <div className="border-l border-white/25 pl-5">
+          <h2 className="text-2xl font-bold">{def.title}</h2>
+          <div className="text-sm text-white/80">
             {def.subtitle && <>{def.subtitle} · </>}
-            {r.periodLabel ?? 'All dates'} · generated{' '}
-            {new Date(r.generatedAt).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa' })}
+            {r.periodLabel ?? 'All dates'} · generated {fmtDateTime(r.generatedAt)}
           </div>
         </div>
       </div>

@@ -43,6 +43,24 @@ export function useCurrencies() {
     staleTime: 60_000,
   });
 }
+export interface ReferenceRow {
+  reference: string;
+  kind: string;
+  recordCode: string;
+  recordName: string;
+}
+/** Reference numbers already in the system, for reference pickers. */
+export function useReferences(enabled = true) {
+  return useQuery({
+    queryKey: ['references'],
+    queryFn: () =>
+      api<{ references: ReferenceRow[] }>('/api/references', { background: true }).then(
+        (r) => r.references,
+      ),
+    enabled,
+    staleTime: 30_000,
+  });
+}
 export function useArchiveRequests() {
   return useQuery({
     queryKey: ['archive-requests'],

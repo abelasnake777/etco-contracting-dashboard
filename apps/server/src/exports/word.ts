@@ -18,6 +18,7 @@ import {
   type IBorderOptions,
 } from 'docx';
 import {
+  formatAmount,
   DATASETS,
   formatBothCalendars,
   highlightLines,
@@ -164,7 +165,7 @@ function tiles(items: { value: string; label: string; sub?: string }[]): Table {
 function summary(r: ReportResult): (Paragraph | Table)[] {
   const s = r.summary;
   const valueText = s.totalValue.length
-    ? s.totalValue.map((m) => `${fmtNum(m.amount ?? 0)} ${m.currency}`).join('\n')
+    ? s.totalValue.map((m) => `${formatAmount(m.amount ?? 0)} ${m.currency}`).join('\n')
     : '—';
   const avg = (n: number | null) => (n == null ? '—' : `${n} days`);
   return [
@@ -174,7 +175,7 @@ function summary(r: ReportResult): (Paragraph | Table)[] {
         label: 'Contract value',
         sub:
           s.totalValueUsd != null && s.totalValue.length > 1
-            ? `≈ ${fmtNum(s.totalValueUsd)} USD`
+            ? `≈ ${formatAmount(s.totalValueUsd)} USD`
             : undefined,
       },
       { value: String(s.agreements), label: 'Number of agreements' },
@@ -432,7 +433,7 @@ export async function buildReportDocx(input: {
                       new ImageRun({
                         type: 'png',
                         data: input.logo,
-                        transformation: { width: 72, height: 72 },
+                        transformation: { width: 72, height: 73 },
                       }),
                     ]
                   : [],

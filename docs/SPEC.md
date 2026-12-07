@@ -1,6 +1,6 @@
 # ETCO Logistics Contracting Dashboard — Product Specification
 
-> **Status:** v1.0 draft, awaiting approval · **Last updated:** 2026-12-06
+> **Status:** v1.0 draft, awaiting approval · **Last updated:** 2026-12-07
 > **Sources:** `Bety's Project.docx` (requirements), `CONTRACTING SECTION- September- December 2025_#3.docx` (reference report), and the clarification answers in [DECISIONS.md](DECISIONS.md).
 > If this file and DECISIONS.md disagree, **DECISIONS.md wins**. Fix this file as well.
 
@@ -114,7 +114,7 @@ A repeating list of **contractual measures**:
 |---|---|
 | Measure Type | dropdown: **Protest E-Mail, Warning Letter, Suspension, Termination, Removal from Shortlist, Blacklist** (extensible) |
 | Service Provider | provider (single) |
-| Related Contract / RFQ Reference | reference picker |
+| Related Contract / RFQ Reference | reference picker: free text that suggests every reference number in the system (A-36) |
 | Date Issued | date |
 | Letter / Document Reference | text |
 | Reason | long text |
@@ -143,7 +143,8 @@ Text · Long text · Number (integer or decimal) · Money (amount + currency) ·
 
 ### 5.3 Field options and rules (checkboxes and inputs in the builder)
 - **Required**
-- **Unique**, either within this service or **system-wide**
+- **Unique**, either within this service (the *Unique within this service* box) or **system-wide** (the *Reference number* field type)
+- **Suggest existing reference numbers** (text fields, A-36)
 - **Numbers only** / integer only, with **Min** and **Max**
 - **End date after start date** (date ranges, automatic)
 - **Show only if** `<another field>` `=` `<value>` (conditional visibility)
@@ -165,6 +166,7 @@ If any step fails, **nothing changes** (Postgres DDL is transactional). Every sc
 - A field's **type cannot change** once it holds data. The user creates a new field instead, and the builder explains why.
 - Adding a *Unique*, *min/max* or *whole number* rule to a field that already has data first checks the existing data. If records violate the rule, it lists them and refuses the change. Adding *Required* is always allowed: older records missing it become "Incomplete" (A-22).
 - A dropdown option in use can only be hidden, not removed (A-19). A process or group can be archived only when none of its fields holds data (A-21).
+- Two active fields in the same process or group can't share a label (A-37).
 
 ---
 
@@ -225,7 +227,7 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
 
 ## 9. Currency (Decision 6)
 
-- Every money field = **amount + currency**. The currency list is editable and defaults to **USD, ETB** plus others users add.
+- Every money field = **amount + currency**. The currency list is editable (**Settings → Currencies**, A-40) and defaults to **USD, ETB** plus others users add.
 - Reports **never add up different currencies**. Totals are shown per currency.
 - Optional: an exchange rate to USD can be entered per money value, giving a "USD equivalent" column and total. (Confirmed, A-3.)
 
@@ -306,7 +308,7 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
   - **Dark:** deep aubergine background `#130E1F`, surfaces `#1E1631`, primary `#A78BFA`, accent `#C4B5FD`, text `#EDE9FE`.
   - Adjust after the user reviews the first screens.
 - Main navigation: **Dashboard · Records · Services & Forms · Providers · Reports · Activity · Settings**.
-- WFP logo in the header and in Word exports.
+- WFP logo in the header and in Word exports. The emblem is drawn in one colour to suit its background: white on the purple login panel and report/Word banners, a white emblem on a purple tile in the header and small screens (Decision #58). Never a white box on a coloured background.
 
 ---
 

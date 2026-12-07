@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ETH_MONTHS,
@@ -19,7 +19,7 @@ import {
   type ProviderRow,
 } from '@etco/shared';
 import { api } from '../api';
-import { errMsg, useCurrencies, useProviders } from '../data';
+import { errMsg, useCurrencies, useProviders, useReferences } from '../data';
 import { Button } from './ui';
 
 const box =
@@ -143,6 +143,15 @@ function MoneyInput({
       : Number(text) === v.amount
         ? text
         : String(v.amount);
+  const [rateText, setRateText] = useState(v.usdRate == null ? '' : String(v.usdRate));
+  const shownRate =
+    v.usdRate == null
+      ? rateText === '' || isNaN(Number(rateText))
+        ? rateText
+        : ''
+      : Number(rateText) === v.usdRate
+        ? rateText
+        : String(v.usdRate);
   return (
     <div className="flex gap-2">
       <input
@@ -165,7 +174,16 @@ function MoneyInput({
         className={`${box} w-24`}
         disabled={disabled}
         value={v.currency ?? ''}
-        onChange={(e) => onChange({ ...v, currency: e.target.value || null })}
+        onChange={(e) => {
+          const currency = e.target.value || null;
+          // A USD amount needs no exchange rate; don't keep a hidden, stale one.
+          if (currency === 'USD' || !currency) setRateText('');
+          onChange({
+            ...v,
+            currency,
+            usdRate: currency === 'USD' || !currency ? null : v.usdRate,
+          });
+        }}
       >
         <option value="">—</option>
         {currencies.map((c) => (
@@ -181,10 +199,12 @@ function MoneyInput({
           disabled={disabled}
           title={`Optional: how many ${v.currency} per 1 USD, for USD totals in reports`}
           placeholder={`${v.currency} per USD`}
-          value={v.usdRate ?? ''}
+          value={shownRate}
           onChange={(e) => {
+            // Keep what is typed ("156." on the way to "156.25"); store the number.
             const t = e.target.value.replace(/[^\d.]/g, '');
-            onChange({ ...v, usdRate: t === '' ? null : Number(t) });
+            setRateText(t);
+            onChange({ ...v, usdRate: t === '' || isNaN(Number(t)) ? null : Number(t) });
           }}
         />
       )}
@@ -338,6 +358,50 @@ export function ProviderPicker({
   );
 }
 
+/** Text box that offers the reference numbers already in the system (SPEC §4.5). */
+function ReferencePicker({
+  value,
+  onChange,
+  disabled,
+  placeholder,
+  labelId,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  labelId?: string;
+}) {
+  const listId = useId();
+  const { data: refs = [] } = useReferences(!disabled);
+  const known = refs.find((r) => r.reference.toLowerCase() === value.trim().toLowerCase());
+  return (
+    <div>
+      <input
+        aria-labelledby={labelId}
+        className={box}
+        disabled={disabled}
+        list={listId}
+        placeholder={placeholder ?? 'Type or pick an EOI / RFQ / addendum reference…'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <datalist id={listId}>
+        {refs.map((r) => (
+          <option key={r.reference} value={r.reference}>
+            {r.recordCode} · {r.recordName} ({r.kind.toUpperCase()})
+          </option>
+        ))}
+      </datalist>
+      {known && (
+        <div className="mt-0.5 text-xs text-muted">
+          {known.kind.toUpperCase()} of {known.recordCode} · {known.recordName}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ───────────── one field ─────────────
 
 export function FieldInput({
@@ -360,6 +424,26 @@ export function FieldInput({
   );
   switch (f.type) {
     case 'text':
+      if (f.options.suggestReferences)
+        return (
+          <ReferencePicker
+            labelId={labelId}
+            disabled={ro}
+            placeholder={f.options.placeholder}
+            value={(value as string) ?? ''}
+            onChange={onChange}
+          />
+        );
+      return (
+        <input
+          aria-labelledby={labelId}
+          className={box}
+          disabled={ro}
+          placeholder={f.options.placeholder}
+          value={(value as string) ?? ''}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
     case 'reference':
       return (
         <input
@@ -506,6 +590,13 @@ export function FieldInput({
   }
 }
 
+/** The message next to a field's own label doesn't need to repeat the label. */
+function shortIssue(message: string, label: string) {
+  if (!message.startsWith(label)) return message;
+  const rest = message.slice(label.length).replace(/^:\s*/, '').trim();
+  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : message;
+}
+
 function Label({ f, issue, id }: { f: FieldDef; issue?: Issue; id?: string }) {
   return (
     <div className="mb-1 flex items-baseline gap-2">
@@ -516,7 +607,7 @@ function Label({ f, issue, id }: { f: FieldDef; issue?: Issue; id?: string }) {
       {f.archivedAt && (
         <span className="rounded bg-surface-2 px-1.5 text-xs text-muted">archived (read-only)</span>
       )}
-      {issue && <span className="text-xs text-danger">{issue.message}</span>}
+      {issue && <span className="text-xs text-danger">{shortIssue(issue.message, f.label)}</span>}
     </div>
   );
 }
@@ -543,6 +634,25 @@ export function ProcessForm({
     onChange({ ...values, fields: { ...values.fields, [k]: v } });
   const hasValue = (v: unknown) =>
     v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length);
+  // Switching an Exist/Not toggle away from "Exist" while its dependent fields hold values
+  // asks first (SPEC §4.4). The values are kept, only hidden (A-20).
+  const [confirmHide, setConfirmHide] = useState<{ key: string; next: FieldValue } | null>(null);
+  const dependentsHaveData = (key: string) =>
+    process.items.some((it) =>
+      it.kind === 'field'
+        ? it.field.visibility?.field === key && hasValue(values.fields[it.field.key])
+        : it.group.visibility?.field === key && (values.groups[it.group.key]?.length ?? 0) > 0,
+    );
+  const changeField = (f: FieldDef, v: FieldValue) => {
+    if (
+      f.type === 'existnot' &&
+      values.fields[f.key] === true &&
+      v !== true &&
+      dependentsHaveData(f.key)
+    )
+      setConfirmHide({ key: f.key, next: v });
+    else setField(f.key, v);
+  };
 
   return (
     <div className="space-y-5">
@@ -559,8 +669,35 @@ export function ProcessForm({
                 f={f}
                 value={values.fields[f.key]}
                 disabled={disabled}
-                onChange={(v) => setField(f.key, v)}
+                onChange={(v) => changeField(f, v)}
               />
+              {confirmHide?.key === f.key && !disabled && (
+                <div
+                  role="alertdialog"
+                  aria-label={`Hide the ${f.label} details?`}
+                  className="mt-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm"
+                >
+                  <div>
+                    The details under <b>“{f.label}”</b> already hold values. Switching to{' '}
+                    <b>{confirmHide.next === false ? 'Not' : 'blank'}</b> hides them. They are kept
+                    (not deleted), left out of reports, and come back if you switch to Exist again.
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        setField(f.key, confirmHide.next);
+                        setConfirmHide(null);
+                      }}
+                    >
+                      Yes, hide them
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => setConfirmHide(null)}>
+                      Keep “Exist”
+                    </Button>
+                  </div>
+                </div>
+              )}
               {f.helpText && <div className="mt-0.5 text-xs text-muted">{f.helpText}</div>}
             </div>
           );

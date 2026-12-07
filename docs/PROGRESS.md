@@ -68,4 +68,9 @@
 - [ ] Pin Supabase's root CA certificate (`DATABASE_CA_CERT`) so the TLS certificate is verified, not just encrypted
 - [ ] v1.0 release
 
+## QA pass 2026-12-07 (@claude)
+- [x] Logo matched to every background (login, header, installer, start-up screen, report view, Word banner, favicon), light + dark
+- [x] Scenario tests in the browser: records (all processes, validation, drafts, uniqueness, Ethiopian dates), locks, takeover, lockout, form builder, archive votes, dashboard, reports, exports, activity
+- [x] Fixes: exchange-rate decimals, Exist→Not confirmation, reference picker, currency list UI, duplicate field labels, doubled error text, money shown with 2 decimals, report header/toolbar
+
 **Total estimate: ~46 h of build work** (range 35–55 h).

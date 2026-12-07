@@ -33,6 +33,7 @@ interface FieldDraft {
   choices: Choice[];
   formula: string;
   unit: string;
+  suggestRefs: boolean;
   helpText: string;
   visField: string;
   visValue: string;
@@ -48,6 +49,7 @@ const newDraft = (): FieldDraft => ({
   choices: [],
   formula: '',
   unit: '',
+  suggestRefs: false,
   helpText: '',
   visField: '',
   visValue: '',
@@ -64,6 +66,7 @@ function draftOf(f: FieldDef): FieldDraft {
     choices: f.options.choices ?? [],
     formula: f.options.formula ?? '',
     unit: f.options.unit ?? '',
+    suggestRefs: !!f.options.suggestReferences,
     helpText: f.helpText ?? '',
     visField: f.visibility?.field ?? '',
     visValue: f.visibility?.value ?? '',
@@ -175,6 +178,7 @@ export function FormBuilderPage() {
           : { choices: undefined }),
         ...(d.type === 'calc' ? { formula: d.formula } : { formula: undefined }),
         ...(d.unit ? { unit: d.unit } : { unit: undefined }),
+        suggestReferences: d.type === 'text' && d.suggestRefs ? true : undefined,
       },
       helpText: d.helpText || null,
       ...(editor?.mode === 'edit' && editor.inGroup ? {} : { visibility: visibilityFrom(d) }),
@@ -724,7 +728,19 @@ function FieldEditor({
                 checked={d.unique}
                 onChange={(e) => set({ unique: e.target.checked })}
               />{' '}
-              Unique (no two records the same)
+              <span title="For uniqueness across the whole system, use the “Reference number” type.">
+                Unique within this service
+              </span>
+            </label>
+          )}
+          {d.type === 'text' && (
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={d.suggestRefs}
+                onChange={(e) => set({ suggestRefs: e.target.checked })}
+              />{' '}
+              Suggest existing reference numbers
             </label>
           )}
           {numeric && d.type !== 'money' && (

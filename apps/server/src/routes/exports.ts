@@ -163,8 +163,8 @@ export function fileStem(title: string): string {
 
 function loadLogo(webDist?: string): Buffer | null {
   const candidates = [
-    webDist ? path.join(webDist, 'wfp-logo.png') : null,
-    path.resolve(import.meta.dirname, '../../../web/public/wfp-logo.png'),
+    webDist ? path.join(webDist, 'wfp-logo-white.png') : null,
+    path.resolve(import.meta.dirname, '../../../web/public/wfp-logo-white.png'),
   ].filter((p): p is string => !!p);
   for (const p of candidates) if (existsSync(p)) return readFileSync(p);
   return null;

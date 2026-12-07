@@ -244,7 +244,12 @@ const contractManagement: Item[] = [
         rules: { required: true },
         options: { role: 'measure_provider' },
       },
-      { key: 'measure_reference', label: 'Related Contract / RFQ Reference', type: 'text' },
+      {
+        key: 'measure_reference',
+        label: 'Related Contract / RFQ Reference',
+        type: 'text',
+        options: { suggestReferences: true },
+      },
       {
         key: 'measure_date',
         label: 'Date Issued',

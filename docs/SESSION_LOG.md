@@ -138,3 +138,22 @@
   - Settings → Backups now shows a red warning if the daily backup fails.
   - Added a README troubleshooting line.
 - **Files:** apps/server/src/backup/run.ts, apps/server/src/routes/exports.ts, apps/web/src/pages/SettingsPage.tsx, README.md
+
+## 2026-12-07 07:51 — [Claude] Full QA pass in the browser + logo matched to every page
+- **Asked:** test every condition and scenario by using the app and look for requirement deviations; make the WFP logo fit the background on every page (especially sign-in); free hand on size, design and colour.
+- **How tested:** a throwaway local database (`etco_qa`, never Supabase), 3 members, driving the real built app in Chrome (Playwright scripts with screenshots, light and dark).
+- **Passed as specified:** record create/save, drafts → Incomplete, Overland → corridor, date-range check, respondents > invited warning, Qualified calc, Contract Value auto-sum (and blank when currencies mix), addenda, extensions, measures; reference uniqueness inside a record, across services and ignoring capitals; Blacklist flags the provider, shortlisting it warns; Ethiopian entry (Meskerem 1 2018 = 11 Sep 2025; Pagume 7 refused); record lock + 423 on the API; takeover notice on the old PC; 5-PIN lockout with countdown; builder: add option, add field, archive empty field at once, archive with data → vote (one reject cancels); dashboard figures checked by hand; Word/Excel exports; view-only; Activity filter; record History; search by partial reference.
+- **Deviations / bugs found and fixed:**
+  - Exchange rate lost its decimal point while typing ("156.25" became 15625). A stale rate also stayed hidden after switching to USD (A-38).
+  - Exist → Not with values did not ask first (SPEC §4.4). Now asks inside the page (A-39); values kept and left out of reports (dashboard extensions 1 → 0 → 1 verified).
+  - "Related Contract / RFQ Reference" was plain text, but SPEC §4.5 says reference picker. It now suggests every reference in the system (A-36). Migration 0004 turns this on for existing services. New `GET /api/references`.
+  - No screen to add a currency (SPEC §9). Added Settings → Currencies (A-40).
+  - The builder allowed two active fields with the same label in one process (A-37). Now refused, also on rename/restore.
+  - Error text repeated the field name ("X: X: …").
+  - Money shown as "150,000.5" → "150,000.50".
+  - Report "generated" date format now matches the rest of the app. View-only toolbar no longer overlaps the banner.
+  - "Unique" checkbox now says "Unique within this service" (system-wide = Reference number type).
+- **Logo/design:** traced the WFP emblem to a crisp vector (`wfp-emblem.svg`), drawn in the colour of its background through a CSS mask (`components/Logo.tsx`). The login page was redesigned: purple gradient panel, white emblem with WFP / Ethiopia Country Office lockup, faint emblem watermark, form in a card. Header, installer and start-up screens use a purple app tile. The report header is now a purple banner like the Word export. The Word banner uses a white transparent emblem (`wfp-logo-white.png`); `wfp-logo.png` is now a transparent hi-res blue version. New SVG favicon.
+- **Tests:** 60 server + 11 shared pass (2 new server tests, 2 updated for the new rules); E2E 7/7 pass (new: Exist→Not confirmation).
+- **Files:** apps/web/src/components/{Logo,fields,report,Shell,DbGate}.tsx, apps/web/src/pages/{Login,Installer,Record,Reports,Settings,FormBuilder}Page.tsx, apps/web/src/data.ts, apps/web/index.html, apps/web/public/*, apps/server/src/{forms/service.ts,forms/seed.ts,records/service.ts,routes/workspace.ts,routes/exports.ts,exports/word.ts,exports/excel.ts,migrate.ts,migrations/0004_reference_picker.ts}, packages/shared/src/{forms,reports}.ts, tests, docs.
+- **Open items:** confirm A-36 … A-40. Not exercised in this pass: the 30-minute auto-logout and the restore CLI (both covered by earlier tests).

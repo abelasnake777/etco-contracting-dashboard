@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
 import { downloadFile } from '../download';
-import { errMsg } from '../data';
-import { Alert, Button, Card, fmtDateTime } from '../components/ui';
+import { errMsg, useCurrencies } from '../data';
+import { Alert, Button, Card, Field, Input, fmtDateTime } from '../components/ui';
 
 interface BackupInfo {
   name: string;
@@ -168,6 +168,8 @@ export function SettingsPage() {
         </table>
       </Card>
 
+      <CurrenciesCard />
+
       <Card title="Version">
         <div className="space-y-1 text-sm">
           <div>
@@ -204,5 +206,77 @@ export function SettingsPage() {
         </div>
       </Card>
     </div>
+  );
+}
+
+/** The currency list used by every money field (SPEC §9). Members can add more. */
+function CurrenciesCard() {
+  const qc = useQueryClient();
+  const { data: list = [] } = useCurrencies();
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null);
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      await api('/api/currencies', { method: 'POST', body: { code, name } });
+      await qc.invalidateQueries({ queryKey: ['currencies'] });
+      setMsg({ tone: 'ok', text: `${code.toUpperCase()} added. It is now in every money field.` });
+      setCode('');
+      setName('');
+    } catch (err) {
+      setMsg({ tone: 'danger', text: errMsg(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Currencies">
+      <p className="mb-3 text-sm text-muted">
+        Every money field picks its currency from this list. Reports never add different currencies
+        together.
+      </p>
+      <ul className="mb-4 flex flex-wrap gap-2">
+        {list.map((c) => (
+          <li
+            key={c.code}
+            className="rounded-full border border-line bg-bg px-3 py-1 text-sm"
+            title={c.name}
+          >
+            <b>{c.code}</b> <span className="text-muted">· {c.name}</span>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={add} className="flex items-end gap-3">
+        <div className="w-28">
+          <Field label="Code">
+            <Input
+              value={code}
+              maxLength={3}
+              placeholder="EUR"
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+            />
+          </Field>
+        </div>
+        <div className="flex-1">
+          <Field label="Name">
+            <Input value={name} placeholder="Euro" onChange={(e) => setName(e.target.value)} />
+          </Field>
+        </div>
+        <Button type="submit" disabled={busy || code.length !== 3 || !name.trim()}>
+          Add currency
+        </Button>
+      </form>
+      {msg && (
+        <div className="mt-3">
+          <Alert tone={msg.tone}>{msg.text}</Alert>
+        </div>
+      )}
+    </Card>
   );
 }

@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import {
+  formatAmount,
   isVisible,
   type DateRangeValue,
   type FieldDef,
@@ -64,9 +65,7 @@ function text(f: FieldDef, v: FieldValue, providerName: Map<string, string>): st
   switch (f.type) {
     case 'money': {
       const m = asMoney(v);
-      return m?.amount != null
-        ? `${m.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${m.currency ?? ''}`.trim()
-        : '';
+      return m?.amount != null ? `${formatAmount(m.amount)} ${m.currency ?? ''}`.trim() : '';
     }
     case 'daterange': {
       const r = asRange(v);

@@ -115,7 +115,7 @@ describe('form builder', () => {
     expect(users.length).toBe(2);
     // a new dropdown: options typed in the builder arrive without values
     r = await call('alem', 'POST', `/api/processes/${eoi.id}/fields`, {
-      label: 'Region',
+      label: 'Region list',
       type: 'select',
       options: {
         choices: [
@@ -335,5 +335,46 @@ describe('records', () => {
     });
     expect(r.statusCode).toBe(409);
     expect(r.json().message).toContain('TRN-0001');
+  });
+});
+
+describe('review fixes (2026-12-07)', () => {
+  it('refuses a second active field with the same label in one place', async () => {
+    const sup = await service('SUP');
+    const eoi = procOf(sup, 'eoi');
+    expect((await lock('alem', `form:${sup.id}`)).statusCode).toBe(200);
+    const r = await call('alem', 'POST', `/api/processes/${eoi.id}/fields`, {
+      label: '  region ',
+      type: 'text',
+    });
+    expect(r.statusCode).toBe(409);
+    expect(r.json().error).toBe('duplicate_label');
+    // the same label in another process is fine
+    const rfq = procOf(sup, 'rfq');
+    const ok = await call('alem', 'POST', `/api/processes/${rfq.id}/fields`, {
+      label: 'Region',
+      type: 'text',
+    });
+    expect(ok.statusCode).toBe(200);
+    // renaming onto an existing label is refused too
+    const other = await call('alem', 'POST', `/api/processes/${eoi.id}/fields`, {
+      label: 'Zone',
+      type: 'text',
+    });
+    const ren = await call('alem', 'PATCH', `/api/fields/${other.json().id}`, { label: 'REGION' });
+    expect(ren.statusCode).toBe(409);
+  });
+
+  it('the related-reference field suggests the references already in the system', async () => {
+    const cm = procOf(await service('TRN'), 'contract_mgmt');
+    const g = cm.items.find((i) => i.kind === 'group')!;
+    const f = g.kind === 'group' ? g.group.fields.find((x) => x.key === 'measure_reference') : null;
+    expect(f?.options.suggestReferences).toBe(true);
+    const refs = (await call('bety', 'GET', '/api/references')).json().references as {
+      reference: string;
+      recordCode: string;
+    }[];
+    expect(refs.find((x) => x.reference === 'RFQ/SUP/9')?.recordCode).toMatch(/^SUP-/);
+    expect((await app.inject({ method: 'GET', url: '/api/references' })).statusCode).toBe(401);
   });
 });

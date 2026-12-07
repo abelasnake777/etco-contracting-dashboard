@@ -74,6 +74,23 @@ export async function createRecord(
   });
 }
 
+/** All registered reference numbers with the record they belong to, newest first. */
+export async function listReferences(db: Kysely<Database>) {
+  const rows = await db
+    .selectFrom('core.reference_registry as rr')
+    .innerJoin('core.records as r', 'r.id', 'rr.record_id')
+    .select(['rr.reference', 'rr.kind', 'r.record_code', 'r.name'])
+    .orderBy('rr.id', 'desc')
+    .limit(5000)
+    .execute();
+  return rows.map((x) => ({
+    reference: x.reference,
+    kind: x.kind,
+    recordCode: x.record_code,
+    recordName: x.name,
+  }));
+}
+
 export async function listRecords(
   db: Kysely<Database>,
   q: { serviceId?: string; search?: string; status?: string },

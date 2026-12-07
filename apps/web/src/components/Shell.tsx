@@ -6,6 +6,7 @@ import { api } from '../api';
 import { Alert } from './ui';
 import { ArchiveRequestsBanner } from './ArchiveRequestsBanner';
 import { WhosOnline } from './WhosOnline';
+import { LogoTile } from './Logo';
 import { useVersion } from '../pages/SettingsPage';
 import { usePresence } from '../data';
 
@@ -36,8 +37,11 @@ export function Shell() {
       <header className="flex items-center justify-between border-b border-line bg-surface px-6 py-2.5">
         <div className="flex items-center gap-8">
           <NavLink to="/" className="flex items-center gap-3">
-            <img src="/wfp-logo.png" alt="WFP" className="h-9 w-9" />
-            <span className="font-semibold text-primary-strong">ETCO Contracting</span>
+            <LogoTile size="sm" />
+            <span className="leading-tight">
+              <span className="block font-semibold text-primary-strong">ETCO Contracting</span>
+              <span className="block text-[11px] text-muted">WFP Ethiopia · Logistics</span>
+            </span>
           </NavLink>
           <nav className="flex gap-1">
             {NAV.map((n) =>

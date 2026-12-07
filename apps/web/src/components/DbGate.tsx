@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { HealthResponse } from '@etco/shared';
+import { LogoTile } from './Logo';
 
 async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch('/api/health');
@@ -26,7 +27,7 @@ export function DbGate({ children }: { children: ReactNode }) {
     <div className="flex h-full items-center justify-center p-8">
       <section className="w-[560px] rounded-2xl border border-line bg-surface p-8">
         <div className="mb-6 flex items-center gap-3">
-          <img src="/wfp-logo.png" alt="WFP" className="h-10 w-10" />
+          <LogoTile size="md" />
           <div className="font-semibold text-primary-strong">
             ETCO Logistics Contracting Dashboard
           </div>

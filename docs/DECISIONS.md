@@ -139,4 +139,13 @@
 - **A-34** · **Update notice:** each PC asks GitHub's public releases page for the latest version at most every 6 hours. If the repository is private, GitHub doesn't answer and no notice appears. It can be switched off with `UPDATE_CHECK_REPO=off`.
 - **A-35** · This release is **v1.0.0**. Publishing it as a GitHub Release (a `v1.0.0` tag) waits for the user's go-ahead.
 
-_(append here: #58, …)_
+58. **2026-12-07 · Full QA pass + logo/design freedom** — The user asked to test every condition and scenario by using the app, and to make the **WFP logo match the background on every page** (especially the sign-in page). They gave free hand on size, design and colour. Done: the logo is a traced vector emblem shown **white on purple** (login panel, report banner, Word banner) and as a **white emblem on a purple tile** in the header, installer and start-up screens; new SVG favicon. The source logo stays in `docs/wfp-logo.png`.
+
+### Assumptions made in the QA pass (tell me if any should change)
+- **A-36** · **Related Contract / RFQ Reference** (contractual measures) stays a free-text box but now **suggests every reference number already in the system** and shows which record it belongs to. It is free text because a measure can concern an older contract that was never entered.
+- **A-37** · The form builder **refuses two active fields with the same label** in the same process (or the same repeating group). Same label in a different process is fine.
+- **A-38** · When a money value's currency is set to **USD**, any exchange rate typed earlier is cleared (USD needs none).
+- **A-39** · Switching an **Exist/Not** toggle away from *Exist* while its details hold values asks inside the page (no browser pop-up): *Yes, hide them* / *Keep "Exist"*. Values are kept and left out of reports (A-20).
+- **A-40** · **Currencies** are added in **Settings → Currencies** (3-letter code + name). Currencies can't be removed from the app, because old values use them.
+
+_(append here: #59, …)_

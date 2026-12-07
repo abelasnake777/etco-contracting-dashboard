@@ -83,6 +83,28 @@ test('a note and a flag on the record', async ({ page }) => {
   await expect(page.getByText('⚑ Needs review')).toBeVisible();
 });
 
+test('switching Contract Extension back to Not asks first and keeps the values', async ({
+  page,
+}) => {
+  await login(page, 'alem');
+  await page.goto(recordUrl);
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('button', { name: 'Request for Quotations (RFQ)' }).click();
+  await page.getByRole('button', { name: 'Exist', exact: true }).click();
+  await page.getByRole('button', { name: '+ Add Contract Extension' }).click();
+  await page.getByLabel('Reason for Extension').fill('Waiting for the new tender');
+  await page.getByRole('button', { name: 'Not', exact: true }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep “Exist”' }).click();
+  await expect(page.getByLabel('Reason for Extension')).toBeVisible();
+  await page.getByRole('button', { name: 'Not', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, hide them' }).click();
+  await expect(page.getByLabel('Reason for Extension')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Exist', exact: true }).click();
+  await expect(page.getByLabel('Reason for Extension')).toHaveValue('Waiting for the new tender');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+});
+
 test('Word and Excel exports, and a backup, download as files', async ({ page }) => {
   await login(page, 'alem');
   await page.getByRole('link', { name: 'Reports' }).click();

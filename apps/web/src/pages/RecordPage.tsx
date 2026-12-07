@@ -226,7 +226,7 @@ export function RecordPage() {
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       {editing && local && local.errors.length > 0 && (
         <Alert tone="danger">
-          Fix before saving: {local.errors.map((e) => `${e.label}: ${e.message}`).join(' · ')}
+          Fix before saving: {local.errors.map((e) => e.message).join(' · ')}
         </Alert>
       )}
       {editing && local && local.warnings.length > 0 && (

@@ -430,7 +430,7 @@ export function ReportViewPage() {
     );
   return (
     <div className="min-h-full bg-bg">
-      <div className="no-print fixed top-3 right-4 z-20 flex gap-2">
+      <div className="no-print sticky top-0 z-20 flex justify-end gap-2 border-b border-line bg-bg/90 px-4 py-2.5 backdrop-blur">
         {saved.data && (
           <ExportButtons
             def={saved.data.definition}
@@ -446,7 +446,7 @@ export function ReportViewPage() {
           <Button variant="secondary">Close</Button>
         </Link>
       </div>
-      <div className="mx-auto max-w-6xl px-10 py-10">
+      <div className="mx-auto max-w-6xl px-10 py-8">
         {msg && (
           <div className="no-print mb-4">
             <Alert tone={msg.tone}>{msg.text}</Alert>

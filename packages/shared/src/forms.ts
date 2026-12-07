@@ -95,6 +95,8 @@ export interface FieldOptions {
   referenceKind?: string;
   unit?: string;
   placeholder?: string;
+  /** text: offer the reference numbers already in the system (EOI, RFQ, addendum) as you type. */
+  suggestReferences?: boolean;
 }
 
 export type VisibilityOp = 'eq' | 'includes' | 'truthy';

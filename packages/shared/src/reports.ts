@@ -294,14 +294,18 @@ export const DEFAULT_REPORT: ReportDefinition = {
   ],
 };
 
+/** Money amount: whole numbers as is ("2,500"), otherwise always two decimals ("150,000.50"). */
+export function formatAmount(n: number): string {
+  return n.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 /** Plain-text money list, e.g. "2,500 USD + 40,000 ETB". Currencies are never added together. */
 export function moneyListText(list: MoneyValue[]): string {
   if (!list.length) return '—';
-  return list
-    .map((m) =>
-      `${(m.amount ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${m.currency ?? ''}`.trim(),
-    )
-    .join(' + ');
+  return list.map((m) => `${formatAmount(m.amount ?? 0)} ${m.currency ?? ''}`.trim()).join(' + ');
 }
 
 /** Bullet sentences for one service's highlights (used by the web page and the Word export). */

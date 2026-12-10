@@ -148,4 +148,6 @@
 - **A-39** · Switching an **Exist/Not** toggle away from *Exist* while its details hold values asks inside the page (no browser pop-up): *Yes, hide them* / *Keep "Exist"*. Values are kept and left out of reports (A-20).
 - **A-40** · **Currencies** are added in **Settings → Currencies** (3-letter code + name). Currencies can't be removed from the app, because old values use them.
 
-_(append here: #59, …)_
+59. **2026-12-10 · Sign-in page wording** — The user gave the exact text for the sign-in page's purple panel. Title: *ETCO Logistics Contracting Dashboard*. Intro: *Manage and track all contracting activities in one centralized platform, from planning to contract award.* Five points: *End-to-end contracting management: EOIs, RFQs, evaluations, awards, and contracts* · *A shared, real-time workspace for the Logistics Contracting team* · *Centralized access to contracts, contracting records, and performance data* · *Automated reporting and export options for Word and Excel* · *Improved visibility, collaboration, and document control across all contracting processes*. Closing line: *One platform. One source of truth. Complete contracting visibility.* (replaces "Shared workspace · every action is recorded").
+
+_(append here: #60, …)_

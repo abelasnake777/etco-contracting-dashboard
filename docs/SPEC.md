@@ -309,6 +309,7 @@ Each record shows a **History** tab, and there is a global **Activity** page tha
   - Adjust after the user reviews the first screens.
 - Main navigation: **Dashboard · Records · Services & Forms · Providers · Reports · Activity · Settings**.
 - WFP logo in the header and in Word exports. The emblem is drawn in one colour to suit its background: white on the purple login panel and report/Word banners, a white emblem on a purple tile in the header and small screens (Decision #58). Never a white box on a coloured background.
+- Sign-in page panel wording is fixed by the user (Decision #59): title, one-line intro, five points and the closing line *One platform. One source of truth. Complete contracting visibility.*
 
 ---
 

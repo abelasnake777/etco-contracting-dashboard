@@ -49,23 +49,26 @@ export function LoginPage() {
           </div>
           <h1 className="text-4xl font-bold leading-tight">ETCO Logistics Contracting Dashboard</h1>
           <p className="mt-4 max-w-sm text-white/80">
-            EOIs, RFQs, contracts and reports for the Logistics Contracting Section.
+            Manage and track all contracting activities in one centralized platform, from planning
+            to contract award.
           </p>
           <ul className="mt-8 space-y-2.5 text-sm text-white/85">
             {[
-              'Every contracting round, from EOI to award',
-              'One shared, live workspace for the team',
-              'Reports ready for Word and Excel',
+              'End-to-end contracting management: EOIs, RFQs, evaluations, awards, and contracts',
+              'A shared, real-time workspace for the Logistics Contracting team',
+              'Centralized access to contracts, contracting records, and performance data',
+              'Automated reporting and export options for Word and Excel',
+              'Improved visibility, collaboration, and document control across all contracting processes',
             ].map((t) => (
-              <li key={t} className="flex items-center gap-3">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c4b5fd]" />
-                {t}
+              <li key={t} className="flex items-start gap-3">
+                <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c4b5fd]" />
+                <span>{t}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="relative text-xs text-white/60">
-          Shared workspace · every action is recorded
+        <div className="relative text-sm font-medium text-[#c4b5fd]">
+          One platform. One source of truth. Complete contracting visibility.
         </div>
       </aside>
 

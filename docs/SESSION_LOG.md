@@ -162,3 +162,10 @@
 - **Asked:** what the difference is between the three commands.
 - **Did:** explained them, using the README's own uses (`up -d` for daily start, `up -d --build` after pulling an update). No code changed.
 - **Files:** docs/SESSION_LOG.md only.
+
+## 2026-12-10 — [Claude] Sign-in page wording
+- **Asked:** replace the sign-in page panel text with the user's wording.
+- **Did:** new intro line, five points (bullets now wrap neatly on long lines) and the closing line "One platform. One source of truth. Complete contracting visibility." in place of "Shared workspace · every action is recorded". Recorded Decision #59 and a SPEC §13 line.
+- **Verified:** Docker image build (web build) passes; rebuilt app restarted on 127.0.0.1:8737 and the served bundle contains the new text. No tests referenced the old text.
+- **Files:** apps/web/src/pages/LoginPage.tsx, docs/DECISIONS.md, docs/SPEC.md
+- **Open items:** none. (Untracked `decisions.txt` in the repo root was left alone; it is not from this session.)

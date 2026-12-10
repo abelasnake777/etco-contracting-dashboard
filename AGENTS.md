@@ -38,3 +38,4 @@ Source material lives outside git: `Bety's Project.docx` (requirements) and `CON
 - Theme: purple and white, light and dark (SPEC §13). Desktop only. English only.
 - Git: identity for this repo is `abelasnake777 <abelasnake2003@gmail.com>` (local config). Remote `origin` = `git@github-abelasnake777:abelasnake777/etco-contracting-dashboard.git`.
 - **ALWAYS commit and push** after each prompt that successfully completes a task (Decision #48). Verify first (typecheck/tests/build as relevant). Never push failing work. Use clear messages: `phase0: …`, `docs: …`, `fix: …`.
+- **`decisions.txt`** (repo root) is the user's own request notes. Whenever it has changed, commit and push it in that turn (Decision #60). Don't edit it yourself; act on new requests in it only when the user asks.

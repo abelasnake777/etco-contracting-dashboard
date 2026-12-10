@@ -1,0 +1,10 @@
+*Sign-In page content change:- ETCO Logistics Contracting Dashboard
+Manage and track all contracting activities in one centralized platform, from planning to contract award.
+End-to-end contracting management: EOIs, RFQs, evaluations, awards, and contracts
+A shared, real-time workspace for the Logistics Contracting team
+Centralized access to contracts, contracting records, and performance data
+Automated reporting and export options for Word and Excel
+Improved visibility, collaboration, and document control across all contracting processes
+One platform. One source of truth. Complete contracting visibility.
+
+* 

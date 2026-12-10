@@ -169,3 +169,9 @@
 - **Verified:** Docker image build (web build) passes; rebuilt app restarted on 127.0.0.1:8737 and the served bundle contains the new text. No tests referenced the old text.
 - **Files:** apps/web/src/pages/LoginPage.tsx, docs/DECISIONS.md, docs/SPEC.md
 - **Open items:** none. (Untracked `decisions.txt` in the repo root was left alone; it is not from this session.)
+
+## 2026-12-10 — [Claude] Track decisions.txt
+- **Asked:** commit and push `decisions.txt`, and always commit and push it whenever it changes.
+- **Did:** read the file (the user's request notes, no secrets) and committed it. Recorded Decision #60, added the rule to AGENTS.md §4 (so Codex follows it too) and to the per-prompt reminder in `.claude/hooks-reminder.sh`.
+- **Files:** decisions.txt, AGENTS.md, .claude/hooks-reminder.sh, docs/DECISIONS.md, docs/SESSION_LOG.md
+- **Open items:** edits made to the file outside an agent session are only committed the next time an agent runs.

@@ -150,4 +150,6 @@
 
 59. **2026-12-10 · Sign-in page wording** — The user gave the exact text for the sign-in page's purple panel. Title: *ETCO Logistics Contracting Dashboard*. Intro: *Manage and track all contracting activities in one centralized platform, from planning to contract award.* Five points: *End-to-end contracting management: EOIs, RFQs, evaluations, awards, and contracts* · *A shared, real-time workspace for the Logistics Contracting team* · *Centralized access to contracts, contracting records, and performance data* · *Automated reporting and export options for Word and Excel* · *Improved visibility, collaboration, and document control across all contracting processes*. Closing line: *One platform. One source of truth. Complete contracting visibility.* (replaces "Shared workspace · every action is recorded").
 
-_(append here: #60, …)_
+60. **2026-12-10 · Track `decisions.txt`** — The user's own notes file `decisions.txt` (repo root) is committed to git. Whenever it changes, the agent commits and pushes it in that turn. Rule added to AGENTS.md §4.
+
+_(append here: #61, …)_

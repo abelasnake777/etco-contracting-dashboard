@@ -175,3 +175,8 @@
 - **Did:** read the file (the user's request notes, no secrets) and committed it. Recorded Decision #60, added the rule to AGENTS.md §4 (so Codex follows it too) and to the per-prompt reminder in `.claude/hooks-reminder.sh`.
 - **Files:** decisions.txt, AGENTS.md, .claude/hooks-reminder.sh, docs/DECISIONS.md, docs/SESSION_LOG.md
 - **Open items:** edits made to the file outside an agent session are only committed the next time an agent runs.
+
+## 2026-12-10 — [Claude] Q&A: how other PCs get the update
+- **Asked:** which commands the other PCs run to get the new version.
+- **Did:** answered from README §4: `git pull`, then `docker compose up -d --build` (migrations run on start). No code changed.
+- **Files:** docs/SESSION_LOG.md only.

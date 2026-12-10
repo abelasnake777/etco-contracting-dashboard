@@ -157,3 +157,8 @@
 - **Tests:** 60 server + 11 shared pass (2 new server tests, 2 updated for the new rules); E2E 7/7 pass (new: Exist→Not confirmation).
 - **Files:** apps/web/src/components/{Logo,fields,report,Shell,DbGate}.tsx, apps/web/src/pages/{Login,Installer,Record,Reports,Settings,FormBuilder}Page.tsx, apps/web/src/data.ts, apps/web/index.html, apps/web/public/*, apps/server/src/{forms/service.ts,forms/seed.ts,records/service.ts,routes/workspace.ts,routes/exports.ts,exports/word.ts,exports/excel.ts,migrate.ts,migrations/0004_reference_picker.ts}, packages/shared/src/{forms,reports}.ts, tests, docs.
 - **Open items:** confirm A-36 … A-40. Not exercised in this pass: the 30-minute auto-logout and the restore CLI (both covered by earlier tests).
+
+## 2026-12-10 — [Claude] Q&A: docker compose up vs up -d vs up -d --build
+- **Asked:** what the difference is between the three commands.
+- **Did:** explained them, using the README's own uses (`up -d` for daily start, `up -d --build` after pulling an update). No code changed.
+- **Files:** docs/SESSION_LOG.md only.
